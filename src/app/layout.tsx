@@ -1,17 +1,29 @@
 import type { Metadata } from "next";
-import { Playfair_Display, Plus_Jakarta_Sans } from "next/font/google";
+import { Instrument_Serif, Inter, Newsreader } from "next/font/google";
 import "./globals.css";
 import { RouteScrollToTop } from "@/components/RouteScrollToTop";
 
-const playfair = Playfair_Display({
+// Display serif — editorial headings & book presentation
+const instrument = Instrument_Serif({
   subsets: ["latin"],
-  variable: "--font-serif",
+  weight: "400",
+  style: ["normal", "italic"],
+  variable: "--font-instrument",
   display: "swap",
 });
 
-const jakarta = Plus_Jakarta_Sans({
+// Reading serif — quotes, notes, document-like text
+const newsreader = Newsreader({
   subsets: ["latin"],
-  variable: "--font-sans",
+  style: ["normal", "italic"],
+  variable: "--font-newsreader",
+  display: "swap",
+});
+
+// Interface sans — navigation, controls, labels
+const inter = Inter({
+  subsets: ["latin"],
+  variable: "--font-inter",
   display: "swap",
 });
 
@@ -34,9 +46,9 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${playfair.variable} ${jakarta.variable} antialiased`}
+      className={`${instrument.variable} ${newsreader.variable} ${inter.variable} antialiased`}
     >
-      <body className="min-h-screen bg-[var(--bg-main)] text-[var(--text-main)] font-sans selection:bg-[var(--accent-light)] selection:text-[var(--accent-main)]">
+      <body className="min-h-screen bg-[var(--bg-main)] text-[var(--text-main)] font-sans">
         <RouteScrollToTop />
         {children}
       </body>

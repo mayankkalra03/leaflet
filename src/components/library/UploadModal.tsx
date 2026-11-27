@@ -164,24 +164,24 @@ export function UploadModal({ isOpen, onClose, onSuccess }: UploadModalProps) {
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm animate-fadeIn">
-      <div className="bg-[var(--bg-surface)] w-full max-w-lg rounded-2xl border border-[var(--border-main)] shadow-2xl p-6 space-y-6 relative">
-        <div className="flex items-center justify-between border-b border-[var(--border-main)] pb-4">
-          <div className="flex items-center gap-2">
-            <Upload className="w-5 h-5 text-[var(--accent-main)]" />
-            <h2 className="font-serif-editorial text-2xl font-bold">Upload Digital Book / PDF</h2>
+    <div className="dialog-backdrop">
+      <div className="dialog max-w-lg p-6 sm:p-7 space-y-6 relative">
+        <div className="flex items-start justify-between border-b border-[var(--border-subtle)] pb-4">
+          <div>
+            <div className="eyebrow mb-1.5 flex items-center gap-1.5">
+              <Upload className="w-3 h-3 text-[var(--accent-main)]" strokeWidth={2} />
+              <span>Library</span>
+            </div>
+            <h2 className="font-serif-editorial text-[28px] leading-none">Upload Digital Book / PDF</h2>
           </div>
-          <button
-            onClick={onClose}
-            className="p-1 rounded-lg text-[var(--text-muted)] hover:text-[var(--text-main)] hover:bg-[var(--bg-card)]"
-          >
-            <X className="w-5 h-5" />
+          <button onClick={onClose} className="icon-btn -mr-1.5 -mt-1" aria-label="Close">
+            <X className="w-4 h-4" strokeWidth={1.75} />
           </button>
         </div>
 
         {error && (
-          <div className="p-3 rounded-xl bg-red-50 text-red-700 text-xs font-medium border border-red-200 flex items-center gap-2">
-            <AlertCircle className="w-4 h-4 shrink-0" />
+          <div className="p-3.5 rounded-[8px] bg-[var(--danger-light)] text-[var(--danger)] text-[13px] font-medium border border-[var(--danger)]/20 flex items-center gap-2.5">
+            <AlertCircle className="w-4 h-4 shrink-0" strokeWidth={1.75} />
             <span>{error}</span>
           </div>
         )}
@@ -194,12 +194,12 @@ export function UploadModal({ isOpen, onClose, onSuccess }: UploadModalProps) {
             onDragLeave={handleDrag}
             onDrop={handleDrop}
             onClick={() => fileInputRef.current?.click()}
-            className={`border-2 border-dashed rounded-xl p-8 text-center cursor-pointer transition-all ${
+            className={`border border-dashed rounded-[12px] p-8 text-center cursor-pointer transition-all ${
               dragActive
-                ? 'border-[var(--accent-main)] bg-[var(--accent-light)]'
+                ? 'border-[var(--accent-main)] bg-[var(--accent-light)]/60'
                 : file
-                ? 'border-emerald-500 bg-emerald-50/30'
-                : 'border-[var(--border-main)] hover:border-[var(--accent-main)] hover:bg-[var(--bg-card)]'
+                ? 'border-[var(--success)]/60 bg-[var(--bg-sunken)]'
+                : 'border-[var(--border-strong)] bg-[var(--bg-sunken)]/50 hover:border-[var(--accent-main)] hover:bg-[var(--bg-sunken)]'
             }`}
           >
             <input
@@ -212,25 +212,25 @@ export function UploadModal({ isOpen, onClose, onSuccess }: UploadModalProps) {
 
             {file ? (
               <div className="space-y-2">
-                <div className="w-12 h-12 rounded-xl bg-emerald-100 text-emerald-700 mx-auto flex items-center justify-center">
-                  <CheckCircle2 className="w-6 h-6" />
+                <div className="w-11 h-11 rounded-lg bg-[var(--bg-surface)] border border-[var(--border-main)] text-[var(--success)] mx-auto flex items-center justify-center">
+                  <CheckCircle2 className="w-5 h-5" strokeWidth={1.75} />
                 </div>
-                <p className="font-semibold text-sm text-[var(--text-main)] truncate max-w-xs mx-auto">
+                <p className="font-medium text-[14px] text-[var(--text-main)] truncate max-w-xs mx-auto">
                   {file.name}
                 </p>
-                <p className="text-xs text-[var(--text-muted)] font-mono">
+                <p className="text-[12px] text-[var(--text-muted)] tabular">
                   {(file.size / (1024 * 1024)).toFixed(2)} MB
                 </p>
               </div>
             ) : (
               <div className="space-y-2">
-                <div className="w-12 h-12 rounded-xl bg-[var(--bg-card)] text-[var(--text-muted)] mx-auto flex items-center justify-center">
-                  <FileText className="w-6 h-6" />
+                <div className="w-11 h-11 rounded-lg bg-[var(--bg-surface)] border border-[var(--border-main)] text-[var(--text-muted)] mx-auto flex items-center justify-center">
+                  <FileText className="w-5 h-5" strokeWidth={1.75} />
                 </div>
-                <p className="font-semibold text-sm text-[var(--text-main)]">
+                <p className="font-medium text-[14px] text-[var(--text-main)]">
                   Drag and drop your PDF book here
                 </p>
-                <p className="text-xs text-[var(--text-muted)]">
+                <p className="text-[12.5px] text-[var(--text-muted)]">
                   Or click to browse from your computer (Up to 50MB)
                 </p>
               </div>
@@ -238,45 +238,33 @@ export function UploadModal({ isOpen, onClose, onSuccess }: UploadModalProps) {
           </div>
 
           <div>
-            <label className="block text-xs font-semibold uppercase tracking-wider text-[var(--text-muted)] mb-1">
-              Book Title
-            </label>
+            <label className="field-label">Book Title</label>
             <input
               type="text"
               required
               value={title}
               onChange={(e) => setTitle(e.target.value)}
               placeholder="e.g. Meditations"
-              className="w-full px-3.5 py-2 rounded-xl border border-[var(--border-main)] bg-[var(--bg-main)] text-sm focus:outline-none focus:ring-2 focus:ring-[var(--accent-main)]"
+              className="input"
             />
           </div>
 
           <div>
-            <label className="block text-xs font-semibold uppercase tracking-wider text-[var(--text-muted)] mb-1">
-              Author
-            </label>
+            <label className="field-label">Author</label>
             <input
               type="text"
               value={author}
               onChange={(e) => setAuthor(e.target.value)}
               placeholder="e.g. Marcus Aurelius"
-              className="w-full px-3.5 py-2 rounded-xl border border-[var(--border-main)] bg-[var(--bg-main)] text-sm focus:outline-none focus:ring-2 focus:ring-[var(--accent-main)]"
+              className="input"
             />
           </div>
 
-          <div className="flex items-center justify-end gap-3 pt-4 border-t border-[var(--border-main)]">
-            <button
-              type="button"
-              onClick={onClose}
-              className="px-4 py-2 rounded-xl text-sm font-medium text-[var(--text-muted)] hover:bg-[var(--bg-card)]"
-            >
+          <div className="flex items-center justify-end gap-2 pt-4 border-t border-[var(--border-subtle)]">
+            <button type="button" onClick={onClose} className="btn btn-ghost">
               Cancel
             </button>
-            <button
-              type="submit"
-              disabled={!file || loading}
-              className="px-6 py-2 rounded-xl text-sm font-semibold bg-[var(--text-main)] text-[var(--bg-main)] hover:bg-[var(--accent-main)] transition-colors shadow-sm disabled:opacity-50"
-            >
+            <button type="submit" disabled={!file || loading} className="btn btn-primary">
               {loading ? 'Uploading PDF...' : 'Add to Library'}
             </button>
           </div>

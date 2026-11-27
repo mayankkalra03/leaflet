@@ -5,20 +5,17 @@ import Link from 'next/link';
 import { Navbar } from '@/components/Navbar';
 import { UploadModal } from '@/components/library/UploadModal';
 import {
-  BookOpen,
   Plus,
   Search,
   Star,
   Trash2,
   Edit2,
-  Clock,
   ArrowRight,
-  Grid,
+  LayoutGrid,
   List,
-  Filter,
-  MoreVertical,
+  BookOpen,
   Book,
-  Sparkles,
+  X,
 } from 'lucide-react';
 
 interface BookItem {
@@ -43,6 +40,89 @@ interface BookItem {
     bookmarks: number;
     stickers: number;
   };
+}
+
+// Restrained clothbound editorial palettes for book covers (deterministic by book id/title)
+const COVER_PALETTES = [
+  { bg: '#262320', fg: '#EFECE6', muted: '#A9A297', rule: 'rgba(239,236,230,0.16)' }, // Charcoal linen
+  { bg: '#5B3424', fg: '#F4EAE2', muted: '#CFAFA0', rule: 'rgba(244,234,226,0.18)' }, // Terracotta oxblood
+  { bg: '#2F3D34', fg: '#EAECE5', muted: '#9EAD9F', rule: 'rgba(234,236,229,0.16)' }, // Deep sage cloth
+  { bg: '#273240', fg: '#E9EDF2', muted: '#99A8B8', rule: 'rgba(233,237,242,0.16)' }, // Slate ink
+  { bg: '#4A3F35', fg: '#F2ECE3', muted: '#B8ACA0', rule: 'rgba(242,236,227,0.16)' }, // Warm umber
+  { bg: '#E7E0D3', fg: '#23201C', muted: '#6E685F', rule: 'rgba(35,32,28,0.14)' },    // Heavy parchment
+];
+
+function getCoverPalette(seed: string) {
+  let hash = 0;
+  for (let i = 0; i < seed.length; i++) {
+    hash = (hash * 31 + seed.charCodeAt(i)) >>> 0;
+  }
+  return COVER_PALETTES[hash % COVER_PALETTES.length];
+}
+
+function BookCover({
+  book,
+  size = 'md',
+}: {
+  book: BookItem;
+  size?: 'sm' | 'md' | 'lg';
+}) {
+  const palette = getCoverPalette(book.id || book.title);
+  const dimensions =
+    size === 'lg'
+      ? 'w-[104px] h-[148px] sm:w-[120px] sm:h-[172px] p-4'
+      : size === 'sm'
+      ? 'w-11 h-14 p-1.5'
+      : 'w-[120px] h-[168px] p-3.5';
+
+  return (
+    <div
+      className={`relative shrink-0 rounded-[4px] overflow-hidden flex flex-col justify-between select-none transition-transform duration-300 ease-out ${dimensions}`}
+      style={{
+        backgroundColor: palette.bg,
+        color: palette.fg,
+        boxShadow:
+          'inset 4px 0 0 rgba(0,0,0,0.16), inset -1px 0 0 rgba(255,255,255,0.08), 0 1px 2px rgba(31,29,26,0.12), 0 12px 24px -10px rgba(31,29,26,0.34)',
+      }}
+    >
+      {/* Subtle spine groove */}
+      <div
+        className="absolute inset-y-0 left-[7px] w-px pointer-events-none"
+        style={{ backgroundColor: 'rgba(255,255,255,0.08)' }}
+      />
+      <div className="relative z-10 pl-1">
+        {size !== 'sm' && (
+          <div
+            className="text-[9.5px] tracking-[0.12em] uppercase truncate pb-2 mb-2 border-b"
+            style={{ color: palette.muted, borderColor: palette.rule }}
+          >
+            {book.author || 'Unknown'}
+          </div>
+        )}
+        <div
+          className={`font-serif-editorial leading-[1.12] ${
+            size === 'lg'
+              ? 'text-[17px] sm:text-[19px] line-clamp-3'
+              : size === 'sm'
+              ? 'text-[10px] line-clamp-2'
+              : 'text-[16px] line-clamp-3'
+          }`}
+        >
+          {book.title}
+        </div>
+      </div>
+
+      {size !== 'sm' && (
+        <div
+          className="relative z-10 pl-1 flex items-center justify-between text-[9.5px] tracking-[0.06em] uppercase tabular"
+          style={{ color: palette.muted }}
+        >
+          <span>PDF</span>
+          <span>{book.totalPages}p</span>
+        </div>
+      )}
+    </div>
+  );
 }
 
 export default function DashboardPage() {
@@ -157,69 +237,67 @@ export default function DashboardPage() {
     <div className="min-h-screen bg-[var(--bg-main)] text-[var(--text-main)] flex flex-col font-sans">
       <Navbar />
 
-      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 w-full space-y-8">
+      <main className="max-w-7xl mx-auto px-5 sm:px-8 py-10 sm:py-12 w-full space-y-10">
         {/* Top Header Greeting */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-[var(--border-main)] pb-6">
+        <header className="flex flex-col sm:flex-row sm:items-end justify-between gap-6 border-b border-[var(--border-main)] pb-8">
           <div>
-            <h1 className="font-serif-editorial text-3xl sm:text-4xl font-bold tracking-tight">
-              Welcome back, {user?.name || 'Reader'}
+            <div className="eyebrow mb-2.5">Personal Library</div>
+            <h1 className="font-serif-editorial text-[40px] sm:text-[52px] leading-[1.02] tracking-[-0.025em]">
+              Welcome back, <span className="italic">{user?.name || 'Reader'}</span>
             </h1>
-            <p className="text-sm text-[var(--text-muted)] mt-1">
-              Your digital library workspace & active reading notes.
+            <p className="text-[14.5px] text-[var(--text-muted)] mt-2">
+              Your digital library workspace &amp; active reading notes.
             </p>
           </div>
 
-          <div className="flex items-center gap-3">
-            <button
-              onClick={handleLaunchDemo}
-              className="px-4 py-2.5 rounded-xl border border-[var(--border-main)] bg-[var(--bg-surface)] text-sm font-semibold hover:border-[var(--accent-main)] transition-colors shadow-sm flex items-center gap-2"
-            >
-              <Sparkles className="w-4 h-4 text-[var(--accent-main)]" />
+          <div className="flex items-center gap-2.5 shrink-0">
+            <button onClick={handleLaunchDemo} className="btn btn-secondary">
+              <BookOpen className="w-4 h-4 text-[var(--accent-main)]" strokeWidth={1.75} />
               <span>Try Demo Book</span>
             </button>
 
-            <button
-              onClick={() => setIsUploadOpen(true)}
-              className="px-4 py-2.5 rounded-xl bg-[var(--text-main)] text-[var(--bg-main)] text-sm font-semibold hover:bg-[var(--accent-main)] transition-colors shadow-sm flex items-center gap-2"
-            >
-              <Plus className="w-4 h-4" />
+            <button onClick={() => setIsUploadOpen(true)} className="btn btn-primary">
+              <Plus className="w-4 h-4" strokeWidth={1.75} />
               <span>Upload PDF</span>
             </button>
           </div>
-        </div>
+        </header>
 
         {/* Continue Reading Hero Banner */}
         {continueBook && (
-          <div className="rounded-2xl bg-[var(--bg-card)] border border-[var(--border-main)] p-6 sm:p-8 flex flex-col md:flex-row items-center justify-between gap-6 shadow-sm">
-            <div className="flex items-center gap-6 w-full md:w-auto">
-              {/* Cover Graphic */}
-              <div className="w-20 h-28 sm:w-24 sm:h-32 rounded-lg bg-stone-900 text-stone-100 p-3 flex flex-col justify-between shrink-0 shadow-md border border-stone-800">
-                <span className="text-[10px] font-serif-editorial text-amber-400 line-clamp-1">{continueBook.author}</span>
-                <span className="font-serif-editorial text-sm font-bold leading-tight line-clamp-2">{continueBook.title}</span>
-                <div className="flex items-center justify-between text-[10px] text-stone-400">
-                  <span>PDF</span>
-                  <span>{continueBook.totalPages}p</span>
-                </div>
-              </div>
+          <section className="surface relative overflow-hidden p-6 sm:p-8 flex flex-col md:flex-row md:items-center justify-between gap-6 sm:gap-8">
+            <div className="flex items-center gap-6 sm:gap-8 min-w-0">
+              <BookCover book={continueBook} size="lg" />
 
-              <div className="space-y-2">
-                <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[var(--accent-light)] text-[var(--accent-main)] text-xs font-semibold">
-                  <Clock className="w-3.5 h-3.5" />
-                  <span>Continue Reading</span>
+              <div className="space-y-3 min-w-0">
+                <div className="flex items-center gap-2.5">
+                  <span className="w-1.5 h-1.5 rounded-full bg-[var(--accent-main)]" />
+                  <span className="eyebrow !text-[var(--accent-main)]">Continue Reading</span>
                 </div>
-                <h2 className="font-serif-editorial text-2xl font-bold">{continueBook.title}</h2>
-                <p className="text-sm text-[var(--text-muted)]">by {continueBook.author}</p>
+
+                <div>
+                  <h2 className="font-serif-editorial text-[28px] sm:text-[34px] leading-[1.06] tracking-[-0.02em] truncate">
+                    {continueBook.title}
+                  </h2>
+                  <p className="text-[14px] text-[var(--text-muted)] mt-1">
+                    by <span className="font-reading italic text-[var(--text-main)]">{continueBook.author}</span>
+                  </p>
+                </div>
 
                 {/* Progress Bar */}
-                <div className="w-full sm:w-64 space-y-1 pt-1">
-                  <div className="flex justify-between text-xs text-[var(--text-muted)] font-medium">
-                    <span>Page {continueBook.progress?.currentPage || 1} of {continueBook.totalPages}</span>
-                    <span>{Math.round(continueBook.progress?.progressPercent || 0)}%</span>
+                <div className="w-full sm:w-72 space-y-1.5 pt-1">
+                  <div className="flex justify-between text-[12px] text-[var(--text-muted)] tabular">
+                    <span>
+                      Page {continueBook.progress?.currentPage || 1} of {continueBook.totalPages}
+                    </span>
+                    <span className="text-[var(--text-main)] font-medium">
+                      {Math.round(continueBook.progress?.progressPercent || 0)}%
+                    </span>
                   </div>
-                  <div className="h-2 w-full bg-[var(--bg-main)] rounded-full overflow-hidden border border-[var(--border-main)]">
+                  <div className="h-[3px] w-full bg-[var(--bg-card)] rounded-full overflow-hidden">
                     <div
                       className="h-full bg-[var(--accent-main)] rounded-full transition-all duration-300"
-                      style={{ width: `${Math.max(continueBook.progress?.progressPercent || 0, 4)}%` }}
+                      style={{ width: `${Math.max(continueBook.progress?.progressPercent || 0, 3)}%` }}
                     />
                   </div>
                 </div>
@@ -228,38 +306,46 @@ export default function DashboardPage() {
 
             <Link
               href={`/read/${continueBook.id}`}
-              className="w-full md:w-auto px-6 py-3 rounded-xl bg-[var(--text-main)] text-[var(--bg-main)] font-semibold hover:bg-[var(--accent-main)] transition-colors shadow-md flex items-center justify-center gap-2 text-sm shrink-0"
+              className="btn btn-primary btn-lg w-full md:w-auto shrink-0 group"
             >
               <span>Resume Reading</span>
-              <ArrowRight className="w-4 h-4" />
+              <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-0.5" strokeWidth={1.75} />
             </Link>
-          </div>
+          </section>
         )}
 
         {/* Toolbar & Filters */}
-        <div className="flex flex-col sm:flex-row items-center justify-between gap-4 pt-4">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div className="relative w-full sm:w-80">
-            <Search className="w-4 h-4 absolute left-3.5 top-3 text-[var(--text-muted)]" />
+            <Search
+              className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-[var(--text-subtle)] pointer-events-none"
+              strokeWidth={1.75}
+            />
             <input
               type="text"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Search title or author..."
-              className="w-full pl-10 pr-4 py-2 rounded-xl border border-[var(--border-main)] bg-[var(--bg-surface)] text-sm focus:outline-none focus:ring-2 focus:ring-[var(--accent-main)]"
+              className="input input-with-icon h-9 text-[13.5px]"
             />
           </div>
 
-          <div className="flex items-center gap-3 w-full sm:w-auto justify-between sm:justify-end">
+          <div className="flex items-center gap-2 w-full sm:w-auto justify-between sm:justify-end">
             {/* Favorites Toggle */}
             <button
               onClick={() => setFilterFavorite(!filterFavorite)}
-              className={`px-3 py-2 rounded-xl text-xs font-semibold flex items-center gap-1.5 border transition-colors ${
+              className={`h-9 px-3 rounded-[8px] text-[12.5px] font-medium flex items-center gap-1.5 border transition-colors cursor-pointer ${
                 filterFavorite
-                  ? 'bg-amber-100 text-amber-900 border-amber-300'
-                  : 'bg-[var(--bg-surface)] text-[var(--text-muted)] border-[var(--border-main)] hover:text-[var(--text-main)]'
+                  ? 'bg-[var(--accent-light)] text-[var(--accent-ink)] border-[var(--accent-main)]/35'
+                  : 'bg-[var(--bg-surface)] text-[var(--text-muted)] border-[var(--border-main)] hover:border-[var(--border-strong)] hover:text-[var(--text-main)]'
               }`}
             >
-              <Star className={`w-3.5 h-3.5 ${filterFavorite ? 'fill-amber-500 text-amber-500' : ''}`} />
+              <Star
+                className={`w-3.5 h-3.5 ${
+                  filterFavorite ? 'fill-[var(--accent-main)] text-[var(--accent-main)]' : ''
+                }`}
+                strokeWidth={1.75}
+              />
               <span>Favorites Only</span>
             </button>
 
@@ -267,7 +353,7 @@ export default function DashboardPage() {
             <select
               value={sort}
               onChange={(e: any) => setSort(e.target.value)}
-              className="px-3 py-2 rounded-xl text-xs font-semibold border border-[var(--border-main)] bg-[var(--bg-surface)] text-[var(--text-main)] focus:outline-none"
+              className="h-9 px-3 rounded-[8px] text-[12.5px] font-medium border border-[var(--border-main)] bg-[var(--bg-surface)] text-[var(--text-main)] hover:border-[var(--border-strong)] focus:outline-none focus:border-[var(--accent-main)] cursor-pointer"
             >
               <option value="recent">Recently Opened</option>
               <option value="title">Title (A-Z)</option>
@@ -275,18 +361,22 @@ export default function DashboardPage() {
             </select>
 
             {/* View Mode */}
-            <div className="flex items-center bg-[var(--bg-card)] rounded-xl p-1 border border-[var(--border-main)]">
+            <div className="segmented">
               <button
                 onClick={() => setViewMode('grid')}
-                className={`p-1.5 rounded-lg ${viewMode === 'grid' ? 'bg-[var(--bg-surface)] shadow-xs text-[var(--text-main)]' : 'text-[var(--text-muted)]'}`}
+                data-active={viewMode === 'grid'}
+                title="Grid view"
+                aria-label="Grid view"
               >
-                <Grid className="w-4 h-4" />
+                <LayoutGrid className="w-3.5 h-3.5" strokeWidth={1.75} />
               </button>
               <button
                 onClick={() => setViewMode('list')}
-                className={`p-1.5 rounded-lg ${viewMode === 'list' ? 'bg-[var(--bg-surface)] shadow-xs text-[var(--text-main)]' : 'text-[var(--text-muted)]'}`}
+                data-active={viewMode === 'list'}
+                title="List view"
+                aria-label="List view"
               >
-                <List className="w-4 h-4" />
+                <List className="w-3.5 h-3.5" strokeWidth={1.75} />
               </button>
             </div>
           </div>
@@ -298,76 +388,62 @@ export default function DashboardPage() {
             {[...Array(8)].map((_, i) => (
               <div
                 key={i}
-                className="rounded-2xl bg-[var(--bg-surface)] border border-[var(--border-main)] overflow-hidden shadow-xs p-5 space-y-4 relative"
+                className="surface overflow-hidden p-5 space-y-4 relative"
               >
                 <div className="absolute inset-0 skeleton-shimmer pointer-events-none" />
-                <div className="flex items-center justify-between">
-                  <div className="w-6 h-6 rounded-full bg-[var(--bg-card)] animate-pulse" />
-                  <div className="w-14 h-5 rounded-full bg-[var(--bg-card)] animate-pulse" />
+                <div className="h-[196px] rounded-lg bg-[var(--bg-sunken)] flex items-center justify-center">
+                  <div className="w-[104px] h-[144px] rounded-[4px] bg-[var(--bg-card)] animate-pulse" />
                 </div>
-                <div className="h-28 rounded-xl bg-[var(--bg-card)]/80 flex items-center justify-center animate-pulse">
-                  <div className="w-8 h-8 rounded-lg bg-[var(--border-main)]/60" />
+                <div className="space-y-2">
+                  <div className="h-5 w-3/4 bg-[var(--bg-card)] rounded animate-pulse" />
+                  <div className="h-3.5 w-1/2 bg-[var(--bg-card)] rounded animate-pulse" />
                 </div>
-                <div className="space-y-2 pt-1">
-                  <div className="h-5 w-3/4 bg-[var(--bg-card)] rounded-md animate-pulse" />
-                  <div className="h-3.5 w-1/2 bg-[var(--bg-card)] rounded-md animate-pulse" />
-                </div>
-                <div className="pt-3 border-t border-[var(--border-main)] flex items-center justify-between">
-                  <div className="h-3 w-16 bg-[var(--bg-card)] rounded-md animate-pulse" />
-                  <div className="h-7 w-20 bg-[var(--bg-card)] rounded-lg animate-pulse" />
+                <div className="pt-3 border-t border-[var(--border-subtle)] flex items-center justify-between">
+                  <div className="h-3 w-16 bg-[var(--bg-card)] rounded animate-pulse" />
+                  <div className="h-3 w-10 bg-[var(--bg-card)] rounded animate-pulse" />
                 </div>
               </div>
             ))}
           </div>
         ) : displayBooks.length === 0 ? (
           search || filterFavorite ? (
-            <div className="py-16 text-center max-w-md mx-auto space-y-4 rounded-2xl border border-dashed border-[var(--border-main)] p-8 bg-[var(--bg-surface)]">
-              <div className="w-12 h-12 rounded-xl bg-[var(--bg-card)] text-[var(--text-muted)] mx-auto flex items-center justify-center">
-                <Search className="w-6 h-6" />
+            <div className="py-16 text-center max-w-md mx-auto space-y-4 rounded-[16px] border border-dashed border-[var(--border-strong)] p-10 bg-[var(--bg-surface)]">
+              <div className="w-11 h-11 rounded-lg bg-[var(--bg-card)] text-[var(--text-muted)] mx-auto flex items-center justify-center">
+                <Search className="w-5 h-5" strokeWidth={1.75} />
               </div>
-              <h3 className="font-serif-editorial text-2xl font-bold">No books found</h3>
-              <p className="text-sm text-[var(--text-muted)]">
-                {search ? `No books match "${search}". Try searching for another title or author.` : 'No favorite books found in your library.'}
+              <h3 className="font-serif-editorial text-[28px] leading-tight">No books found</h3>
+              <p className="text-[14px] leading-relaxed text-[var(--text-muted)]">
+                {search
+                  ? `No books match "${search}". Try searching for another title or author.`
+                  : 'No favorite books found in your library.'}
               </p>
-              <div className="flex items-center justify-center gap-3 pt-2">
+              <div className="flex items-center justify-center gap-2.5 pt-2">
                 {search && (
-                  <button
-                    onClick={() => setSearch('')}
-                    className="px-4 py-2 rounded-xl bg-[var(--text-main)] text-[var(--bg-main)] text-xs font-semibold hover:bg-[var(--accent-main)] transition-colors"
-                  >
+                  <button onClick={() => setSearch('')} className="btn btn-primary btn-sm">
                     Clear Search
                   </button>
                 )}
                 {filterFavorite && (
-                  <button
-                    onClick={() => setFilterFavorite(false)}
-                    className="px-4 py-2 rounded-xl border border-[var(--border-main)] text-xs font-semibold hover:bg-[var(--bg-card)] transition-colors"
-                  >
+                  <button onClick={() => setFilterFavorite(false)} className="btn btn-secondary btn-sm">
                     Show All Books
                   </button>
                 )}
               </div>
             </div>
           ) : (
-            <div className="py-20 text-center max-w-md mx-auto space-y-4 rounded-2xl border border-dashed border-[var(--border-main)] p-8">
-              <div className="w-12 h-12 rounded-xl bg-[var(--bg-card)] text-[var(--text-muted)] mx-auto flex items-center justify-center">
-                <Book className="w-6 h-6" />
+            <div className="py-20 text-center max-w-md mx-auto space-y-4 rounded-[16px] border border-dashed border-[var(--border-strong)] p-10 bg-[var(--bg-surface)]">
+              <div className="w-11 h-11 rounded-lg bg-[var(--bg-card)] text-[var(--text-muted)] mx-auto flex items-center justify-center">
+                <Book className="w-5 h-5" strokeWidth={1.75} />
               </div>
-              <h3 className="font-serif-editorial text-2xl font-bold">Your library is empty</h3>
-              <p className="text-sm text-[var(--text-muted)]">
+              <h3 className="font-serif-editorial text-[30px] leading-tight">Your library is empty</h3>
+              <p className="text-[14px] leading-relaxed text-[var(--text-muted)]">
                 Upload your first PDF book or open our built-in interactive demo volume to start reading.
               </p>
-              <div className="flex items-center justify-center gap-3 pt-2">
-                <button
-                  onClick={handleLaunchDemo}
-                  className="px-4 py-2 rounded-xl bg-[var(--text-main)] text-[var(--bg-main)] text-xs font-semibold hover:bg-[var(--accent-main)] transition-colors"
-                >
+              <div className="flex items-center justify-center gap-2.5 pt-2">
+                <button onClick={handleLaunchDemo} className="btn btn-primary btn-sm">
                   Open Demo Reader
                 </button>
-                <button
-                  onClick={() => setIsUploadOpen(true)}
-                  className="px-4 py-2 rounded-xl border border-[var(--border-main)] text-xs font-semibold hover:bg-[var(--bg-card)] transition-colors"
-                >
+                <button onClick={() => setIsUploadOpen(true)} className="btn btn-secondary btn-sm">
                   Upload PDF
                 </button>
               </div>
@@ -375,134 +451,184 @@ export default function DashboardPage() {
           )
         ) : viewMode === 'grid' ? (
           <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
-            {displayBooks.map((book) => (
-              <div
-                key={book.id}
-                className="group rounded-2xl bg-[var(--bg-surface)] border border-[var(--border-main)] overflow-hidden shadow-xs hover:shadow-xl transition-all duration-300 flex flex-col justify-between relative"
-              >
-                {/* Book Header Cover Area */}
-                <div className="p-5 bg-gradient-to-b from-[var(--bg-card)] to-[var(--bg-surface)] relative border-b border-[var(--border-main)]">
-                  <div className="flex items-center justify-between mb-3">
+            {displayBooks.map((book) => {
+              const pct = Math.round(book.progress?.progressPercent || 0);
+              return (
+                <article
+                  key={book.id}
+                  className="group surface overflow-hidden hover:border-[var(--border-strong)] hover:shadow-[var(--shadow-md)] transition-all duration-200 flex flex-col justify-between relative"
+                >
+                  {/* Cover Shelf Stage */}
+                  <div className="relative px-5 pt-4 pb-6 bg-[var(--bg-sunken)] border-b border-[var(--border-subtle)] flex flex-col items-center">
+                    <div className="w-full flex items-center justify-between mb-3">
+                      <button
+                        onClick={() => handleToggleFavorite(book.id, book.isFavorite)}
+                        className="w-7 h-7 rounded-md flex items-center justify-center text-[var(--text-subtle)] hover:text-[var(--accent-main)] hover:bg-[var(--bg-surface)] transition-colors cursor-pointer"
+                        title={book.isFavorite ? 'Remove from favorites' : 'Add to favorites'}
+                        aria-label={book.isFavorite ? 'Remove from favorites' : 'Add to favorites'}
+                      >
+                        <Star
+                          className={`w-3.5 h-3.5 ${
+                            book.isFavorite ? 'fill-[var(--accent-main)] text-[var(--accent-main)]' : ''
+                          }`}
+                          strokeWidth={1.75}
+                        />
+                      </button>
+
+                      {book.isDemo && <span className="badge !bg-[var(--bg-surface)] border border-[var(--border-main)]">Demo</span>}
+                    </div>
+
+                    <Link href={`/read/${book.id}`} className="block group-hover:-translate-y-1 transition-transform duration-300">
+                      <BookCover book={book} size="md" />
+                    </Link>
+                  </div>
+
+                  {/* Metadata & Actions */}
+                  <div className="p-4 sm:p-5 space-y-4 flex-1 flex flex-col justify-between">
+                    <div>
+                      <Link href={`/read/${book.id}`} className="block">
+                        <h3 className="font-serif-editorial text-[21px] leading-[1.15] text-[var(--text-main)] group-hover:text-[var(--accent-main)] transition-colors line-clamp-1">
+                          {book.title}
+                        </h3>
+                      </Link>
+                      <p className="text-[12.5px] text-[var(--text-muted)] line-clamp-1 mt-0.5">
+                        {book.author}
+                      </p>
+                    </div>
+
+                    {/* Progress */}
+                    <div className="space-y-1.5">
+                      <div className="flex items-center justify-between text-[11.5px] text-[var(--text-subtle)] tabular">
+                        <span>
+                          p. {book.progress?.currentPage || 1} / {book.totalPages}
+                        </span>
+                        <span>{pct}%</span>
+                      </div>
+                      <div className="h-[2.5px] w-full bg-[var(--bg-card)] rounded-full overflow-hidden">
+                        <div
+                          className="h-full bg-[var(--accent-main)] rounded-full"
+                          style={{ width: `${Math.max(book.progress?.progressPercent || 0, 3)}%` }}
+                        />
+                      </div>
+                    </div>
+
+                    {/* Footer Actions */}
+                    <div className="pt-3 flex items-center justify-between border-t border-[var(--border-subtle)] text-[12.5px]">
+                      <Link
+                        href={`/read/${book.id}`}
+                        className="font-medium text-[var(--text-main)] hover:text-[var(--accent-main)] transition-colors flex items-center gap-1"
+                      >
+                        <span>Read</span>
+                        <ArrowRight className="w-3.5 h-3.5" strokeWidth={1.75} />
+                      </Link>
+
+                      <div className="flex items-center gap-0.5">
+                        <button
+                          onClick={() => setEditingBook({ id: book.id, title: book.title, author: book.author })}
+                          className="w-7 h-7 rounded-md flex items-center justify-center text-[var(--text-subtle)] hover:text-[var(--text-main)] hover:bg-[var(--bg-card)] transition-colors cursor-pointer"
+                          title="Edit metadata"
+                        >
+                          <Edit2 className="w-3.5 h-3.5" strokeWidth={1.75} />
+                        </button>
+                        <button
+                          onClick={() => handleDeleteBook(book.id)}
+                          className="w-7 h-7 rounded-md flex items-center justify-center text-[var(--text-subtle)] hover:text-[var(--danger)] hover:bg-[var(--danger-light)] transition-colors cursor-pointer"
+                          title="Delete book"
+                        >
+                          <Trash2 className="w-3.5 h-3.5" strokeWidth={1.75} />
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                </article>
+              );
+            })}
+          </div>
+        ) : (
+          <div className="surface divide-y divide-[var(--border-subtle)] overflow-hidden">
+            {displayBooks.map((book) => {
+              const pct = Math.round(book.progress?.progressPercent || 0);
+              return (
+                <div
+                  key={book.id}
+                  className="px-4 sm:px-5 py-3.5 flex items-center justify-between gap-4 hover:bg-[var(--bg-sunken)]/60 transition-colors"
+                >
+                  <div className="flex items-center gap-4 min-w-0">
                     <button
                       onClick={() => handleToggleFavorite(book.id, book.isFavorite)}
-                      className="p-1.5 rounded-full hover:bg-[var(--bg-surface)] text-stone-400 hover:text-amber-500 transition-colors"
+                      className="text-[var(--text-subtle)] hover:text-[var(--accent-main)] transition-colors shrink-0 cursor-pointer"
+                      aria-label="Toggle favorite"
                     >
-                      <Star className={`w-4 h-4 ${book.isFavorite ? 'fill-amber-500 text-amber-500' : ''}`} />
-                    </button>
-                    {book.isDemo && (
-                      <span className="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 font-mono text-[10px] font-semibold">
-                        DEMO
-                      </span>
-                    )}
-                  </div>
-
-                  <div className="w-24 h-36 mx-auto rounded-lg bg-stone-900 text-stone-100 p-3 flex flex-col justify-between shadow-md border border-stone-800 group-hover:scale-105 transition-transform">
-                    <span className="text-[10px] font-serif-editorial text-amber-400 line-clamp-1">{book.author}</span>
-                    <span className="font-serif-editorial text-sm font-bold leading-tight line-clamp-3">{book.title}</span>
-                    <div className="flex items-center justify-between text-[10px] text-stone-400">
-                      <span>PDF</span>
-                      <span>{book.totalPages} pages</span>
-                    </div>
-                  </div>
-                </div>
-
-                {/* Info & Actions */}
-                <div className="p-4 space-y-3 flex-1 flex flex-col justify-between">
-                  <div>
-                    <h3 className="font-serif-editorial text-lg font-bold text-[var(--text-main)] line-clamp-1">
-                      {book.title}
-                    </h3>
-                    <p className="text-xs text-[var(--text-muted)] line-clamp-1">by {book.author}</p>
-                  </div>
-
-                  {/* Progress & Stats */}
-                  <div className="space-y-1.5 pt-2">
-                    <div className="flex items-center justify-between text-[11px] text-[var(--text-muted)]">
-                      <span>Page {book.progress?.currentPage || 1} / {book.totalPages}</span>
-                      <span>{Math.round(book.progress?.progressPercent || 0)}%</span>
-                    </div>
-                    <div className="h-1.5 w-full bg-[var(--bg-card)] rounded-full overflow-hidden">
-                      <div
-                        className="h-full bg-[var(--accent-main)] rounded-full"
-                        style={{ width: `${Math.max(book.progress?.progressPercent || 0, 3)}%` }}
+                      <Star
+                        className={`w-4 h-4 ${
+                          book.isFavorite ? 'fill-[var(--accent-main)] text-[var(--accent-main)]' : ''
+                        }`}
+                        strokeWidth={1.75}
                       />
+                    </button>
+
+                    <BookCover book={book} size="sm" />
+
+                    <div className="min-w-0">
+                      <div className="flex items-center gap-2">
+                        <Link
+                          href={`/read/${book.id}`}
+                          className="font-serif-editorial text-[20px] leading-tight text-[var(--text-main)] hover:text-[var(--accent-main)] transition-colors truncate"
+                        >
+                          {book.title}
+                        </Link>
+                        {book.isDemo && <span className="badge">Demo</span>}
+                      </div>
+                      <p className="text-[12.5px] text-[var(--text-muted)] truncate">
+                        {book.author} <span className="mx-1.5 text-[var(--border-strong)]">·</span>{' '}
+                        <span className="tabular">{book.totalPages} pages</span>
+                      </p>
                     </div>
                   </div>
 
-                  {/* Actions Footer */}
-                  <div className="pt-2 flex items-center justify-between border-t border-[var(--border-main)] text-xs">
-                    <Link
-                      href={`/read/${book.id}`}
-                      className="font-semibold text-[var(--accent-main)] hover:underline flex items-center gap-1"
-                    >
-                      <span>Read</span>
-                      <ArrowRight className="w-3.5 h-3.5" />
+                  <div className="flex items-center gap-4 sm:gap-5 shrink-0">
+                    <div className="hidden md:flex items-center gap-3 w-40">
+                      <div className="h-[2.5px] flex-1 bg-[var(--bg-card)] rounded-full overflow-hidden">
+                        <div
+                          className="h-full bg-[var(--accent-main)] rounded-full"
+                          style={{ width: `${Math.max(book.progress?.progressPercent || 0, 3)}%` }}
+                        />
+                      </div>
+                      <span className="text-[11.5px] text-[var(--text-muted)] tabular w-9 text-right">
+                        {pct}%
+                      </span>
+                    </div>
+
+                    <div className="hidden sm:block text-right">
+                      <span className="text-[12px] text-[var(--text-subtle)] tabular">
+                        Page {book.progress?.currentPage || 1}
+                      </span>
+                    </div>
+
+                    <Link href={`/read/${book.id}`} className="btn btn-primary btn-sm">
+                      Read
                     </Link>
 
-                    <div className="flex items-center gap-1">
+                    <div className="flex items-center gap-0.5">
                       <button
                         onClick={() => setEditingBook({ id: book.id, title: book.title, author: book.author })}
-                        className="p-1 rounded text-[var(--text-muted)] hover:text-[var(--text-main)]"
+                        className="icon-btn"
                         title="Edit metadata"
                       >
-                        <Edit2 className="w-3.5 h-3.5" />
+                        <Edit2 className="w-3.5 h-3.5" strokeWidth={1.75} />
                       </button>
                       <button
                         onClick={() => handleDeleteBook(book.id)}
-                        className="p-1 rounded text-[var(--text-muted)] hover:text-red-600"
+                        className="icon-btn hover:!text-[var(--danger)] hover:!bg-[var(--danger-light)]"
                         title="Delete book"
                       >
-                        <Trash2 className="w-3.5 h-3.5" />
+                        <Trash2 className="w-3.5 h-3.5" strokeWidth={1.75} />
                       </button>
                     </div>
                   </div>
                 </div>
-              </div>
-            ))}
-          </div>
-        ) : (
-          <div className="bg-[var(--bg-surface)] rounded-2xl border border-[var(--border-main)] divide-y divide-[var(--border-main)] shadow-xs">
-            {displayBooks.map((book) => (
-              <div key={book.id} className="p-4 flex items-center justify-between gap-4 hover:bg-[var(--bg-card)] transition-colors">
-                <div className="flex items-center gap-4">
-                  <button
-                    onClick={() => handleToggleFavorite(book.id, book.isFavorite)}
-                    className="text-stone-400 hover:text-amber-500"
-                  >
-                    <Star className={`w-4 h-4 ${book.isFavorite ? 'fill-amber-500 text-amber-500' : ''}`} />
-                  </button>
-
-                  <div>
-                    <h3 className="font-serif-editorial text-base font-bold text-[var(--text-main)]">
-                      {book.title}
-                    </h3>
-                    <p className="text-xs text-[var(--text-muted)]">by {book.author} • {book.totalPages} pages</p>
-                  </div>
-                </div>
-
-                <div className="flex items-center gap-6">
-                  <div className="hidden sm:block text-right">
-                    <span className="text-xs text-[var(--text-muted)] block font-mono">
-                      Page {book.progress?.currentPage || 1} ({Math.round(book.progress?.progressPercent || 0)}%)
-                    </span>
-                  </div>
-
-                  <Link
-                    href={`/read/${book.id}`}
-                    className="px-4 py-2 rounded-xl bg-[var(--text-main)] text-[var(--bg-main)] text-xs font-semibold hover:bg-[var(--accent-main)] transition-colors"
-                  >
-                    Read
-                  </Link>
-
-                  <button
-                    onClick={() => handleDeleteBook(book.id)}
-                    className="p-1 text-[var(--text-muted)] hover:text-red-600"
-                  >
-                    <Trash2 className="w-4 h-4" />
-                  </button>
-                </div>
-              </div>
-            ))}
+              );
+            })}
           </div>
         )}
       </main>
@@ -516,39 +642,45 @@ export default function DashboardPage() {
 
       {/* Rename Metadata Modal */}
       {editingBook && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs">
-          <div className="bg-[var(--bg-surface)] p-6 rounded-2xl border border-[var(--border-main)] max-w-sm w-full space-y-4">
-            <h3 className="font-serif-editorial text-xl font-bold">Edit Book Details</h3>
-            <div>
-              <label className="text-xs font-semibold text-[var(--text-muted)] block mb-1">Title</label>
-              <input
-                type="text"
-                value={editingBook.title}
-                onChange={(e) => setEditingBook({ ...editingBook, title: e.target.value })}
-                className="w-full px-3 py-2 rounded-xl border border-[var(--border-main)] text-sm bg-[var(--bg-main)]"
-              />
+        <div className="dialog-backdrop">
+          <div className="dialog max-w-sm p-6 space-y-5">
+            <div className="flex items-start justify-between">
+              <div>
+                <div className="eyebrow mb-1">Metadata</div>
+                <h3 className="font-serif-editorial text-[26px] leading-none">Edit Book Details</h3>
+              </div>
+              <button onClick={() => setEditingBook(null)} className="icon-btn -mr-1.5 -mt-1" aria-label="Close">
+                <X className="w-4 h-4" strokeWidth={1.75} />
+              </button>
             </div>
-            <div>
-              <label className="text-xs font-semibold text-[var(--text-muted)] block mb-1">Author</label>
-              <input
-                type="text"
-                value={editingBook.author}
-                onChange={(e) => setEditingBook({ ...editingBook, author: e.target.value })}
-                className="w-full px-3 py-2 rounded-xl border border-[var(--border-main)] text-sm bg-[var(--bg-main)]"
-              />
+
+            <div className="space-y-4">
+              <div>
+                <label className="field-label">Title</label>
+                <input
+                  type="text"
+                  value={editingBook.title}
+                  onChange={(e) => setEditingBook({ ...editingBook, title: e.target.value })}
+                  className="input"
+                />
+              </div>
+              <div>
+                <label className="field-label">Author</label>
+                <input
+                  type="text"
+                  value={editingBook.author}
+                  onChange={(e) => setEditingBook({ ...editingBook, author: e.target.value })}
+                  className="input"
+                />
+              </div>
             </div>
-            <div className="flex justify-end gap-2 pt-2">
-              <button
-                onClick={() => setEditingBook(null)}
-                className="px-3 py-1.5 rounded-lg text-xs font-medium text-[var(--text-muted)]"
-              >
+
+            <div className="flex justify-end gap-2 pt-2 border-t border-[var(--border-subtle)]">
+              <button onClick={() => setEditingBook(null)} className="btn btn-ghost btn-sm">
                 Cancel
               </button>
-              <button
-                onClick={handleUpdateBook}
-                className="px-4 py-1.5 rounded-lg text-xs font-semibold bg-[var(--text-main)] text-[var(--bg-main)]"
-              >
-                Save
+              <button onClick={handleUpdateBook} className="btn btn-primary btn-sm">
+                Save Changes
               </button>
             </div>
           </div>

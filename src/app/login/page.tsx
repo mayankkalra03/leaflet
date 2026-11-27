@@ -3,7 +3,8 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { BookOpen, ArrowRight, Lock, Mail, AlertCircle } from 'lucide-react';
+import { ArrowRight, Lock, Mail, AlertCircle } from 'lucide-react';
+import { Wordmark } from '@/components/Brand';
 
 export default function LoginPage() {
   const router = useRouter();
@@ -37,83 +38,91 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="min-h-screen bg-[var(--bg-main)] flex flex-col items-center justify-center p-4 sm:p-6 font-sans">
-      <div className="w-full max-w-md space-y-8">
+    <div className="min-h-screen bg-[var(--bg-main)] text-[var(--text-main)] flex flex-col items-center justify-center p-5 sm:p-8 font-sans relative overflow-hidden">
+      <div className="absolute inset-0 pointer-events-none select-none" aria-hidden="true">
+        <img src="/images/hero-library-bg.jpg" alt="" className="w-full h-full object-cover object-center opacity-40" />
+        <div className="absolute inset-0 bg-[#F6F3EC]/75 backdrop-blur-[2px]" />
+      </div>
+
+      <div className="relative w-full max-w-[420px] space-y-8 animate-rise">
         {/* Header */}
-        <div className="text-center space-y-3">
-          <Link href="/" className="inline-flex items-center gap-2 group">
-            <div className="w-10 h-10 rounded-xl bg-[var(--text-main)] text-[var(--bg-main)] flex items-center justify-center transition-transform group-hover:scale-105 shadow-md">
-              <BookOpen className="w-5 h-5" />
-            </div>
-            <span className="font-serif-editorial text-3xl font-bold tracking-tight">leaflet</span>
-          </Link>
-          <h1 className="font-serif-editorial text-3xl font-bold tracking-tight text-[var(--text-main)]">
-            Welcome back
-          </h1>
-          <p className="text-sm text-[var(--text-muted)]">
-            Sign in to access your digital library and reading notes.
-          </p>
+        <div className="text-center space-y-4">
+          <div className="flex justify-center">
+            <Wordmark size="lg" />
+          </div>
+          <div className="space-y-1.5">
+            <h1 className="font-serif-editorial text-[36px] leading-[1.05] tracking-[-0.02em]">
+              Welcome back
+            </h1>
+            <p className="text-[14px] text-[var(--text-muted)]">
+              Sign in to access your digital library and reading notes.
+            </p>
+          </div>
         </div>
 
         {/* Form Card */}
-        <div className="bg-[var(--bg-surface)] p-8 rounded-2xl border border-[var(--border-main)] shadow-xl space-y-6">
+        <div className="surface p-7 sm:p-8 space-y-6">
           {error && (
-            <div className="p-3.5 rounded-xl bg-red-50 text-red-700 text-xs font-medium border border-red-200 flex items-center gap-2">
-              <AlertCircle className="w-4 h-4 shrink-0" />
+            <div className="p-3.5 rounded-[8px] bg-[var(--danger-light)] text-[var(--danger)] text-[13px] font-medium border border-[var(--danger)]/20 flex items-center gap-2.5">
+              <AlertCircle className="w-4 h-4 shrink-0" strokeWidth={1.75} />
               <span>{error}</span>
             </div>
           )}
 
           <form onSubmit={handleSubmit} className="space-y-4">
             <div>
-              <label className="block text-xs font-semibold uppercase tracking-wider text-[var(--text-muted)] mb-1.5">
-                Email Address
-              </label>
+              <label className="field-label">Email Address</label>
               <div className="relative">
-                <Mail className="w-4 h-4 absolute left-3.5 top-3 text-[var(--text-muted)]" />
+                <Mail
+                  className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-[var(--text-subtle)] pointer-events-none"
+                  strokeWidth={1.75}
+                />
                 <input
                   type="email"
                   required
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="reader@example.com"
-                  className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-[var(--border-main)] bg-[var(--bg-main)] text-sm text-[var(--text-main)] focus:outline-none focus:ring-2 focus:ring-[var(--accent-main)] transition-all"
+                  className="input input-with-icon"
                 />
               </div>
             </div>
 
             <div>
-              <label className="block text-xs font-semibold uppercase tracking-wider text-[var(--text-muted)] mb-1.5">
-                Password
-              </label>
+              <label className="field-label">Password</label>
               <div className="relative">
-                <Lock className="w-4 h-4 absolute left-3.5 top-3 text-[var(--text-muted)]" />
+                <Lock
+                  className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-[var(--text-subtle)] pointer-events-none"
+                  strokeWidth={1.75}
+                />
                 <input
                   type="password"
                   required
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder="••••••••"
-                  className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-[var(--border-main)] bg-[var(--bg-main)] text-sm text-[var(--text-main)] focus:outline-none focus:ring-2 focus:ring-[var(--accent-main)] transition-all"
+                  className="input input-with-icon"
                 />
               </div>
             </div>
 
-            <button
-              type="submit"
-              disabled={loading}
-              className="w-full py-3 px-4 rounded-xl bg-[var(--text-main)] text-[var(--bg-main)] font-semibold hover:bg-[var(--accent-main)] transition-all shadow-md flex items-center justify-center gap-2 text-sm disabled:opacity-50"
-            >
-              <span>{loading ? 'Signing in...' : 'Sign In'}</span>
-              <ArrowRight className="w-4 h-4" />
-            </button>
+            <div className="pt-1">
+              <button
+                type="submit"
+                disabled={loading}
+                className="btn btn-primary btn-lg w-full group"
+              >
+                <span>{loading ? 'Signing in...' : 'Sign In'}</span>
+                <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-0.5" strokeWidth={1.75} />
+              </button>
+            </div>
           </form>
         </div>
 
         {/* Footer Link */}
-        <p className="text-center text-xs text-[var(--text-muted)]">
-          Don't have an account?{' '}
-          <Link href="/register" className="font-semibold text-[var(--accent-main)] hover:underline">
+        <p className="text-center text-[13px] text-[var(--text-muted)]">
+          Don&apos;t have an account?{' '}
+          <Link href="/register" className="font-medium text-[var(--accent-main)] hover:underline">
             Create an account
           </Link>
         </p>

@@ -7,13 +7,9 @@ import {
   FileText,
   Search,
   Download,
-  BookOpen,
   ArrowRight,
   Trash2,
   Highlighter,
-  Filter,
-  Bookmark,
-  Share2,
 } from 'lucide-react';
 
 interface NoteItem {
@@ -112,147 +108,159 @@ export default function NotesWorkspacePage() {
     <div className="min-h-screen bg-[var(--bg-main)] text-[var(--text-main)] flex flex-col font-sans">
       <Navbar />
 
-      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 w-full space-y-8">
+      <main className="max-w-5xl mx-auto px-5 sm:px-8 py-10 sm:py-12 w-full space-y-10">
         {/* Header */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-[var(--border-main)] pb-6">
+        <header className="flex flex-col sm:flex-row sm:items-end justify-between gap-6 border-b border-[var(--border-main)] pb-8">
           <div>
-            <h1 className="font-serif-editorial text-3xl sm:text-4xl font-bold tracking-tight">
+            <div className="eyebrow mb-2.5">Commonplace Book</div>
+            <h1 className="font-serif-editorial text-[40px] sm:text-[52px] leading-[1.02] tracking-[-0.025em]">
               Notes Workspace
             </h1>
-            <p className="text-sm text-[var(--text-muted)] mt-1">
+            <p className="text-[14.5px] text-[var(--text-muted)] mt-2">
               All extracted thoughts, highlights, and marginalia across your library.
             </p>
           </div>
 
-          <div className="flex items-center gap-3">
-            <button
-              onClick={exportMarkdown}
-              className="px-4 py-2.5 rounded-xl border border-[var(--border-main)] bg-[var(--bg-surface)] text-sm font-semibold hover:border-[var(--accent-main)] transition-colors shadow-sm flex items-center gap-2"
-            >
-              <Download className="w-4 h-4 text-[var(--accent-main)]" />
+          <div className="flex items-center gap-2.5 shrink-0">
+            <button onClick={exportMarkdown} className="btn btn-secondary">
+              <Download className="w-4 h-4 text-[var(--accent-main)]" strokeWidth={1.75} />
               <span>Export Markdown</span>
             </button>
 
-            <button
-              onClick={exportJson}
-              className="px-4 py-2.5 rounded-xl bg-[var(--text-main)] text-[var(--bg-main)] text-sm font-semibold hover:bg-[var(--accent-main)] transition-colors shadow-sm flex items-center gap-2"
-            >
-              <FileText className="w-4 h-4" />
+            <button onClick={exportJson} className="btn btn-primary">
+              <FileText className="w-4 h-4" strokeWidth={1.75} />
               <span>Export JSON</span>
             </button>
           </div>
-        </div>
+        </header>
 
         {/* Toolbar */}
-        <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div className="relative w-full sm:w-80">
-            <Search className="w-4 h-4 absolute left-3.5 top-3 text-[var(--text-muted)]" />
+            <Search
+              className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-[var(--text-subtle)] pointer-events-none"
+              strokeWidth={1.75}
+            />
             <input
               type="text"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Search thoughts or quotes..."
-              className="w-full pl-10 pr-4 py-2 rounded-xl border border-[var(--border-main)] bg-[var(--bg-surface)] text-sm focus:outline-none focus:ring-2 focus:ring-[var(--accent-main)]"
+              className="input input-with-icon h-9 text-[13.5px]"
             />
           </div>
 
-          <div className="text-xs text-[var(--text-muted)] font-mono">
-            {notes.length} total entries
+          <div className="text-[12.5px] text-[var(--text-subtle)] tabular">
+            {notes.length} {notes.length === 1 ? 'entry' : 'total entries'}
           </div>
         </div>
 
-        {/* Notes Grid / List */}
+        {/* Notes Feed */}
         {loading ? (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 animate-fadeIn">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6 animate-fadeIn">
             {[...Array(6)].map((_, i) => (
-              <div
-                key={i}
-                className="p-6 rounded-2xl bg-[var(--bg-surface)] border border-[var(--border-main)] shadow-xs space-y-4 relative overflow-hidden"
-              >
+              <div key={i} className="surface p-6 space-y-4 relative overflow-hidden">
                 <div className="absolute inset-0 skeleton-shimmer pointer-events-none" />
                 <div className="flex items-center justify-between">
-                  <div className="h-4 w-32 bg-[var(--bg-card)] rounded-md animate-pulse" />
-                  <div className="h-4 w-16 bg-[var(--bg-card)] rounded-md animate-pulse" />
+                  <div className="h-4 w-36 bg-[var(--bg-card)] rounded animate-pulse" />
+                  <div className="h-4 w-14 bg-[var(--bg-card)] rounded animate-pulse" />
                 </div>
-                <div className="space-y-2 p-3 rounded-xl bg-[var(--bg-card)]/70">
-                  <div className="h-4 w-full bg-[var(--border-main)]/50 rounded-md animate-pulse" />
-                  <div className="h-4 w-4/5 bg-[var(--border-main)]/50 rounded-md animate-pulse" />
-                  <div className="h-4 w-2/3 bg-[var(--border-main)]/50 rounded-md animate-pulse" />
+                <div className="space-y-2 pl-3 border-l-2 border-[var(--border-main)]">
+                  <div className="h-4 w-full bg-[var(--bg-card)] rounded animate-pulse" />
+                  <div className="h-4 w-4/5 bg-[var(--bg-card)] rounded animate-pulse" />
+                  <div className="h-4 w-2/3 bg-[var(--bg-card)] rounded animate-pulse" />
                 </div>
-                <div className="pt-3 border-t border-[var(--border-main)] flex items-center justify-between">
-                  <div className="h-4 w-20 bg-[var(--bg-card)] rounded-md animate-pulse" />
-                  <div className="w-5 h-5 bg-[var(--bg-card)] rounded-full animate-pulse" />
+                <div className="pt-3 border-t border-[var(--border-subtle)] flex items-center justify-between">
+                  <div className="h-3.5 w-24 bg-[var(--bg-card)] rounded animate-pulse" />
+                  <div className="w-5 h-5 bg-[var(--bg-card)] rounded animate-pulse" />
                 </div>
               </div>
             ))}
           </div>
         ) : notes.length === 0 ? (
-          <div className="py-20 text-center max-w-md mx-auto space-y-4 rounded-2xl border border-dashed border-[var(--border-main)] p-8">
-            <div className="w-12 h-12 rounded-xl bg-[var(--bg-card)] text-[var(--text-muted)] mx-auto flex items-center justify-center">
-              <Highlighter className="w-6 h-6" />
+          <div className="py-20 text-center max-w-md mx-auto space-y-4 rounded-[16px] border border-dashed border-[var(--border-strong)] p-10 bg-[var(--bg-surface)]">
+            <div className="w-11 h-11 rounded-lg bg-[var(--bg-card)] text-[var(--text-muted)] mx-auto flex items-center justify-center">
+              <Highlighter className="w-5 h-5" strokeWidth={1.75} />
             </div>
-            <h3 className="font-serif-editorial text-2xl font-bold">No notes found</h3>
-            <p className="text-sm text-[var(--text-muted)]">
+            <h3 className="font-serif-editorial text-[30px] leading-tight">No notes found</h3>
+            <p className="text-[14px] leading-relaxed text-[var(--text-muted)]">
               When you highlight text or write sticky notes in the PDF reader, they will appear here automatically.
             </p>
-            <Link
-              href="/dashboard"
-              className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[var(--text-main)] text-[var(--bg-main)] text-xs font-semibold hover:bg-[var(--accent-main)] transition-colors"
-            >
-              Open Library
-            </Link>
+            <div className="pt-2">
+              <Link href="/dashboard" className="btn btn-primary btn-sm">
+                Open Library
+              </Link>
+            </div>
           </div>
         ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             {notes.map((note) => (
-              <div
+              <article
                 key={note.id}
-                className="p-6 rounded-2xl bg-[var(--bg-surface)] border border-[var(--border-main)] shadow-xs hover:shadow-lg transition-all space-y-4 flex flex-col justify-between group"
+                className="surface p-6 sm:p-7 hover:border-[var(--border-strong)] hover:shadow-[var(--shadow-md)] transition-all duration-200 flex flex-col justify-between gap-5 group"
               >
-                <div className="space-y-3">
-                  <div className="flex items-center justify-between">
-                    <span className="text-xs font-semibold font-serif-editorial text-[var(--accent-main)]">
-                      {note.book.title}
-                    </span>
-                    <span className="px-2 py-0.5 rounded bg-[var(--bg-card)] text-[10px] font-mono font-bold text-[var(--text-muted)]">
+                <div className="space-y-4">
+                  {/* Book + Page Header */}
+                  <div className="flex items-baseline justify-between gap-3">
+                    <div className="min-w-0">
+                      <Link
+                        href={`/read/${note.book.id}`}
+                        className="font-serif-editorial text-[20px] leading-tight text-[var(--text-main)] hover:text-[var(--accent-main)] transition-colors block truncate"
+                      >
+                        {note.book.title}
+                      </Link>
+                      {note.book.author && (
+                        <span className="text-[12px] text-[var(--text-subtle)]">{note.book.author}</span>
+                      )}
+                    </div>
+                    <span className="flex items-center gap-1.5 text-[11.5px] text-[var(--text-muted)] tabular shrink-0">
+                      <span
+                        className="w-2 h-2 rounded-full ring-1 ring-black/10"
+                        style={{ backgroundColor: note.color || '#fef08a' }}
+                      />
                       Page {note.pageNumber}
                     </span>
                   </div>
 
-                  <p className="font-serif-editorial italic text-base leading-relaxed p-3 rounded-xl bg-[var(--bg-card)] text-[var(--text-main)] border-l-3 border-amber-400">
-                    "{note.selectedText}"
-                  </p>
+                  {/* Quoted Passage */}
+                  <blockquote
+                    className="font-reading italic text-[16.5px] leading-[1.65] text-[var(--text-main)] pl-4 border-l-2"
+                    style={{ borderLeftColor: note.color || '#e9cf55' }}
+                  >
+                    &ldquo;{note.selectedText}&rdquo;
+                  </blockquote>
 
+                  {/* Personal Note */}
                   {note.note && (
-                    <div className="text-xs text-[var(--text-muted)] space-y-1">
-                      <span className="font-semibold text-[var(--text-main)] uppercase tracking-wider text-[10px] block">
-                        My Thought:
-                      </span>
-                      <p className="bg-[var(--bg-main)] p-2.5 rounded-lg border border-[var(--border-main)]">
+                    <div className="pt-3 border-t border-[var(--border-subtle)] space-y-1.5">
+                      <span className="eyebrow !text-[10px]">Marginalia</span>
+                      <p className="text-[13.5px] leading-relaxed text-[var(--text-muted)]">
                         {note.note}
                       </p>
                     </div>
                   )}
                 </div>
 
-                <div className="pt-3 border-t border-[var(--border-main)] flex items-center justify-between text-xs">
+                {/* Footer */}
+                <div className="pt-3.5 border-t border-[var(--border-subtle)] flex items-center justify-between text-[12.5px]">
                   <Link
                     href={`/read/${note.book.id}`}
-                    className="font-semibold text-[var(--accent-main)] hover:underline flex items-center gap-1"
+                    className="font-medium text-[var(--text-main)] hover:text-[var(--accent-main)] transition-colors flex items-center gap-1.5"
                   >
                     <span>Jump to Book</span>
-                    <ArrowRight className="w-3.5 h-3.5" />
+                    <ArrowRight className="w-3.5 h-3.5" strokeWidth={1.75} />
                   </Link>
 
                   <button
                     onClick={() => handleDelete(note.id)}
-                    className="opacity-0 group-hover:opacity-100 p-1 text-[var(--text-muted)] hover:text-red-600 transition-opacity"
+                    className="opacity-0 group-hover:opacity-100 focus:opacity-100 w-7 h-7 rounded-md flex items-center justify-center text-[var(--text-subtle)] hover:text-[var(--danger)] hover:bg-[var(--danger-light)] transition-all cursor-pointer"
                     title="Delete Note"
+                    aria-label="Delete Note"
                   >
-                    <Trash2 className="w-4 h-4" />
+                    <Trash2 className="w-3.5 h-3.5" strokeWidth={1.75} />
                   </button>
                 </div>
-              </div>
+              </article>
             ))}
           </div>
         )}

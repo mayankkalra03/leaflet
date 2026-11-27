@@ -3,21 +3,9 @@
 import Link from 'next/link';
 import { useState } from 'react';
 import { Navbar } from '@/components/Navbar';
-import {
-  BookOpen,
-  Highlighter,
-  FileText,
-  Bookmark,
-  Smile,
-  Sparkles,
-  ArrowRight,
-  Sun,
-  Moon,
-  Search,
-  CheckCircle2,
-  Lock,
-  Zap,
-} from 'lucide-react';
+import { Wordmark } from '@/components/Brand';
+import { ReaderPreview } from '@/components/landing/ReaderPreview';
+import { ArrowRight, ArrowUpRight, Search, BookOpen } from 'lucide-react';
 
 export default function LandingPage() {
   const [isLaunchingDemo, setIsLaunchingDemo] = useState(false);
@@ -40,325 +28,378 @@ export default function LandingPage() {
     <div className="min-h-screen bg-[var(--bg-main)] text-[var(--text-main)] flex flex-col font-sans">
       <Navbar />
 
-      {/* --- HERO SECTION --- */}
-      <section className="relative pt-12 pb-20 md:pt-20 md:pb-28 overflow-hidden px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto w-full">
-        {/* Decorative Dashed Path Lines (Matching reference image) */}
-        <svg
-          className="absolute top-10 left-1/2 -translate-x-1/2 w-full max-w-5xl h-96 pointer-events-none opacity-40 z-0"
-          viewBox="0 0 1000 400"
-          fill="none"
-        >
-          <path
-            d="M 100 80 Q 300 20 500 120 T 900 60"
-            stroke="var(--text-muted)"
-            strokeWidth="1.5"
-            strokeDasharray="6 6"
+      {/* ============================== HERO ============================== */}
+      <section className="relative overflow-hidden border-b border-[var(--border-main)]">
+        {/* Editorial sunlit desk photography backdrop */}
+        <div className="absolute inset-0 pointer-events-none select-none" aria-hidden="true">
+          <img
+            src="/images/hero-library-bg.jpg"
+            alt=""
+            className="w-full h-full object-cover object-center opacity-95"
           />
-          <path
-            d="M 50 300 Q 250 380 500 280 T 950 320"
-            stroke="var(--text-muted)"
-            strokeWidth="1.5"
-            strokeDasharray="6 6"
+          <div
+            className="absolute inset-0"
+            style={{
+              background:
+                'linear-gradient(180deg, rgba(246,243,236,0.58) 0%, rgba(246,243,236,0.22) 48%, rgba(246,243,236,0.62) 100%)',
+            }}
           />
-        </svg>
-
-        {/* Floating Book Covers (Left & Right - Matching Reference Image) */}
-        <div className="hidden lg:block absolute left-4 top-24 w-32 h-44 rounded-md shadow-xl bg-[var(--bg-card)] border border-[var(--border-main)] p-2 transition-all hover:scale-105 animate-float z-10">
-          <div className="h-full w-full bg-stone-900 rounded text-stone-200 p-3 flex flex-col justify-between text-xs">
-            <span className="font-serif-editorial text-sm text-amber-400">Stephen King</span>
-            <span className="font-semibold text-stone-100">Fairy Tale</span>
-            <div className="w-8 h-8 rounded-full bg-amber-500/20 flex items-center justify-center text-amber-300">
-              📖
-            </div>
-          </div>
         </div>
 
-        <div className="hidden lg:block absolute right-8 top-16 w-36 h-48 rounded-md shadow-xl bg-[var(--bg-card)] border border-[var(--border-main)] p-2 transition-all hover:scale-105 animate-float delay-1000 z-10">
-          <div className="h-full w-full bg-blue-950 rounded text-blue-100 p-3 flex flex-col justify-between text-xs">
-            <span className="font-serif-editorial text-xs text-blue-300">F. Scott Fitzgerald</span>
-            <span className="font-bold text-sm text-amber-200">The Great Gatsby</span>
-            <div className="w-6 h-6 rounded bg-amber-400 text-stone-950 font-bold flex items-center justify-center text-[10px]">
-              CLASSIC
+        <div className="relative max-w-7xl mx-auto px-5 sm:px-8 pt-8 sm:pt-12 pb-14 sm:pb-20">
+          {/* Editorial 12-Column Masthead — fills viewport width with intentional hierarchy */}
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-10 items-end pb-8 sm:pb-10 border-b border-[var(--border-main)]">
+            <div className="lg:col-span-7 space-y-4">
+              <div className="animate-rise inline-flex items-center gap-2.5">
+                <span className="w-1.5 h-1.5 rounded-full bg-[var(--accent-main)]" />
+                <span className="eyebrow !text-[var(--text-muted)]">Digital Reading Workspace</span>
+                <span className="h-px w-8 bg-[var(--border-strong)]" />
+                <span className="text-[11.5px] font-reading italic text-[var(--text-subtle)]">
+                  Read. Mark. Remember.
+                </span>
+              </div>
+
+              <h1 className="animate-rise delay-1 font-serif-editorial text-[54px] leading-[0.95] sm:text-[74px] lg:text-[88px] tracking-[-0.03em] text-[var(--text-main)]">
+                Read your best{' '}
+                <span className="italic text-[var(--accent-main)]">books</span>
+              </h1>
+            </div>
+
+            <div className="lg:col-span-5 lg:pb-1.5 space-y-5 animate-rise delay-2">
+              <p className="text-[15.5px] sm:text-[16.5px] leading-[1.6] text-[#35312B] font-bold">
+                A quieter space for the books and ideas worth keeping.
+              </p>
+
+              <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
+                <Link href="/register" className="btn btn-primary btn-lg group">
+                  <span>Start Reading Free</span>
+                  <ArrowRight
+                    className="w-4 h-4 transition-transform duration-300 group-hover:translate-x-0.5"
+                    strokeWidth={1.75}
+                  />
+                </Link>
+                <button
+                  onClick={handleLaunchDemo}
+                  disabled={isLaunchingDemo}
+                  className="btn btn-secondary btn-lg"
+                >
+                  <BookOpen className="w-4 h-4 text-[var(--accent-main)]" strokeWidth={1.75} />
+                  <span>{isLaunchingDemo ? 'Opening Demo...' : 'Explore Demo Reader'}</span>
+                </button>
+              </div>
             </div>
           </div>
-        </div>
 
-        <div className="relative z-10 text-center max-w-3xl mx-auto">
-          {/* Badge */}
-          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[var(--bg-card)] border border-[var(--border-main)] text-xs font-medium text-[var(--accent-main)] mb-6 shadow-sm">
-            <Sparkles className="w-3.5 h-3.5" />
-            <span>Digital Reading Workspace</span>
+          {/* Product Centerpiece — immediately prominent above the fold */}
+          <div className="animate-rise delay-3 mt-7 sm:mt-9">
+            <ReaderPreview />
           </div>
 
-          {/* Editorial Headline */}
-          <h1 className="font-serif-editorial text-5xl sm:text-6xl md:text-7xl font-bold tracking-tight text-[var(--text-main)] leading-[1.1] mb-6">
-            Read your best <br />
-            <span className="text-[var(--accent-main)] italic">books</span>
-          </h1>
-
-          <p className="text-lg sm:text-xl text-[var(--text-muted)] max-w-2xl mx-auto mb-10 leading-relaxed font-normal">
-            A quieter space for the books and ideas worth keeping. Highlight passages, attach thoughts, place stickers, and build your digital library.
-          </p>
-
-          {/* Action CTAs */}
-          <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
-            <Link
-              href="/register"
-              className="w-full sm:w-auto px-8 py-4 rounded-xl bg-[var(--text-main)] text-[var(--bg-main)] font-semibold hover:bg-[var(--accent-main)] transition-all shadow-md flex items-center justify-center gap-2 group text-base"
-            >
-              <span>Start Reading Free</span>
-              <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
-            </Link>
-
+          {/* Subtle caption strip under the reader frame */}
+          <div className="mt-5 flex flex-wrap items-center justify-between gap-4 text-[12px] text-[#35312B]">
+            <div className="flex flex-wrap items-center gap-x-5 gap-y-1.5">
+              <span>Try the Light, Sepia, and Dark themes above</span>
+              <span className="hidden sm:inline text-[var(--border-strong)]">·</span>
+              <span className="hidden sm:inline">Switch between Outline and Notes</span>
+            </div>
             <button
               onClick={handleLaunchDemo}
               disabled={isLaunchingDemo}
-              className="w-full sm:w-auto px-8 py-4 rounded-xl bg-[var(--bg-surface)] text-[var(--text-main)] font-semibold border border-[var(--border-main)] hover:border-[var(--accent-main)] transition-all shadow-sm flex items-center justify-center gap-2 text-base"
+              className="font-medium text-[var(--accent-main)] hover:underline inline-flex items-center gap-1 cursor-pointer"
             >
-              <BookOpen className="w-4 h-4 text-[var(--accent-main)]" />
-              <span>{isLaunchingDemo ? 'Opening Demo...' : 'Explore Demo Reader'}</span>
+              <span>{isLaunchingDemo ? 'Opening interactive reader...' : 'Open full interactive demo'}</span>
+              <ArrowUpRight className="w-3.5 h-3.5" strokeWidth={1.75} />
             </button>
           </div>
         </div>
+      </section>
 
-        {/* Product Visual Mockup Frame (Matching attached reference tablet reader layout) */}
-        <div className="mt-16 relative max-w-5xl mx-auto rounded-2xl p-3 sm:p-4 bg-[var(--bg-card)] border border-[var(--border-main)] shadow-2xl overflow-hidden">
-          <div className="rounded-xl overflow-hidden border border-[var(--border-main)] bg-[var(--bg-surface)] shadow-inner">
-            {/* Tablet Mockup Top Header Bar */}
-            <div className="h-11 bg-stone-100 border-b border-stone-200 px-4 flex items-center justify-between text-xs text-stone-500 font-medium">
-              <div className="flex items-center gap-2">
-                <div className="w-3 h-3 rounded-full bg-stone-300"></div>
-                <div className="w-3 h-3 rounded-full bg-stone-300"></div>
-                <div className="w-3 h-3 rounded-full bg-stone-300"></div>
-                <span className="ml-2 font-semibold text-stone-700">Leaflet Reader</span>
+      {/* ============================ STATISTICS ============================ */}
+      <section className="relative border-b border-[var(--border-main)] bg-[var(--bg-surface)]">
+        <div className="max-w-7xl mx-auto px-5 sm:px-8">
+          <dl className="grid grid-cols-1 md:grid-cols-3 divide-y md:divide-y-0 md:divide-x divide-[var(--border-main)]">
+            {[
+              { value: '100k+', label: 'Pages rendered with smooth PDF virtualization' },
+              { value: '100%', label: 'Private server authorization & user ownership' },
+              { value: '0', label: 'Distractions, social clutter, or ad trackers' },
+            ].map((s, i) => (
+              <div
+                key={s.value}
+                className="py-10 md:py-14 md:px-10 first:md:pl-0 last:md:pr-0 flex md:block items-baseline gap-6"
+              >
+                <dt className="sr-only">{s.label}</dt>
+                <dd className="font-serif-editorial text-[60px] md:text-[78px] leading-none tracking-[-0.03em] text-[var(--text-main)] tabular shrink-0">
+                  {s.value}
+                </dd>
+                <dd className="md:mt-4 flex items-start gap-3 text-[14px] leading-relaxed text-[var(--text-muted)] max-w-[17rem]">
+                  <span className="hidden md:inline text-[11px] text-[var(--accent-main)] font-medium tabular pt-[3px]">
+                    0{i + 1}
+                  </span>
+                  <span>{s.label}</span>
+                </dd>
               </div>
-              <div className="flex items-center gap-4">
-                <span className="bg-amber-100 text-amber-800 px-2 py-0.5 rounded font-mono text-[11px]">Chapter I • Page 1 of 3</span>
-                <span className="text-stone-400">100% Fit Width</span>
-              </div>
-            </div>
-
-            {/* Mockup Inner Split Content */}
-            <div className="grid grid-cols-1 md:grid-cols-12 min-h-[420px]">
-              {/* Sidebar Mockup */}
-              <div className="md:col-span-4 border-r border-stone-200 p-4 bg-stone-50/50 hidden md:block">
-                <div className="relative mb-4">
-                  <Search className="w-4 h-4 absolute left-3 top-2.5 text-stone-400" />
-                  <input
-                    type="text"
-                    readOnly
-                    value="Search library..."
-                    className="w-full pl-9 pr-3 py-1.5 text-xs rounded-lg border border-stone-200 bg-white text-stone-400 cursor-default"
-                  />
-                </div>
-
-                <div className="space-y-4">
-                  <div>
-                    <span className="text-[11px] font-bold text-stone-400 uppercase tracking-wider block mb-2">Outline / Chapters</span>
-                    <div className="space-y-1 text-xs">
-                      <div className="px-2.5 py-1.5 rounded bg-amber-100/70 text-amber-900 font-medium">
-                        Chapter I: The Lost Art of Focused Attention
-                      </div>
-                      <div className="px-2.5 py-1.5 rounded hover:bg-stone-100 text-stone-600">
-                        Chapter II: Marginalia and the Thinking Mind
-                      </div>
-                      <div className="px-2.5 py-1.5 rounded hover:bg-stone-100 text-stone-600">
-                        Chapter III: Architectures of Digital Peace
-                      </div>
-                    </div>
-                  </div>
-
-                  <div>
-                    <span className="text-[11px] font-bold text-stone-400 uppercase tracking-wider block mb-2">Annotations (2)</span>
-                    <div className="p-2.5 rounded-lg border border-amber-200 bg-amber-50/80 text-xs text-amber-900 space-y-1">
-                      <div className="flex items-center justify-between font-semibold text-[11px]">
-                        <span>Page 1</span>
-                        <span className="text-amber-700">Highlight</span>
-                      </div>
-                      <p className="italic text-[11px] line-clamp-2">"deep reading is not merely decoding symbols on a page..."</p>
-                    </div>
-                  </div>
-                </div>
-              </div>
-
-              {/* PDF Page Mockup Area */}
-              <div className="md:col-span-8 p-6 md:p-8 bg-[#FAF8F5] relative flex flex-col justify-between">
-                {/* Floating Highlight Toolbar Mockup */}
-                <div className="absolute top-6 right-8 bg-stone-900 text-white rounded-lg shadow-xl px-3 py-1.5 flex items-center gap-2 text-xs z-20 animate-bounce">
-                  <div className="w-3 h-3 rounded-full bg-yellow-400 ring-2 ring-white"></div>
-                  <div className="w-3 h-3 rounded-full bg-emerald-400"></div>
-                  <div className="w-3 h-3 rounded-full bg-sky-400"></div>
-                  <span className="h-4 w-px bg-stone-700 mx-1"></span>
-                  <span className="text-stone-300 hover:text-white cursor-default">Add Note</span>
-                </div>
-
-                {/* Floating Sticker Mockup */}
-                <div className="absolute top-28 right-12 text-3xl animate-pulse">
-                  💡
-                </div>
-
-                <div className="max-w-xl mx-auto space-y-4 text-stone-800">
-                  <span className="text-xs font-semibold text-amber-700 uppercase tracking-widest block">CHAPTER I</span>
-                  <h2 className="font-serif-editorial text-2xl font-bold text-stone-900">
-                    The Lost Art of Focused Attention
-                  </h2>
-                  <p className="text-sm leading-relaxed text-stone-700">
-                    In an era defined by relentless notifications and hyper-abundant information, true reading has become a quiet act of rebellion.
-                  </p>
-                  <p className="text-sm leading-relaxed bg-yellow-100/80 p-1.5 rounded border-l-2 border-yellow-500 font-serif-editorial text-stone-900">
-                    "Deep reading is not merely decoding symbols on a page; it is a contemplative practice that alters the structure of thought."
-                  </p>
-                  <p className="text-sm leading-relaxed text-stone-700">
-                    As Jorge Luis Borges once wrote, "I have always imagined that Paradise will be a kind of library."
-                  </p>
-                </div>
-
-                <div className="mt-8 pt-4 border-t border-stone-200/80 flex items-center justify-between text-xs text-stone-400">
-                  <span>Leaflet Reader Workspace</span>
-                  <span>100% Client Rendering</span>
-                </div>
-              </div>
-            </div>
-          </div>
+            ))}
+          </dl>
         </div>
       </section>
 
-      {/* --- DARK SHOWCASE SECTION (STATISTICS & CAPABILITIES) --- */}
-      <section className="bg-[#121110] text-[#F5F4F0] py-20 px-4 sm:px-6 lg:px-8 border-t border-b border-stone-800">
-        <div className="max-w-7xl mx-auto">
-          {/* Stats Bar (Matching bottom section of reference design) */}
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-8 text-center pb-16 border-b border-stone-800">
-            <div>
-              <span className="font-serif-editorial text-5xl md:text-6xl font-bold text-amber-400 block mb-2">
-                100k+
-              </span>
-              <p className="text-stone-400 text-sm font-medium">Pages rendered with smooth PDF virtualization</p>
-            </div>
-            <div>
-              <span className="font-serif-editorial text-5xl md:text-6xl font-bold text-amber-400 block mb-2">
-                100%
-              </span>
-              <p className="text-stone-400 text-sm font-medium">Private server authorization & user ownership</p>
-            </div>
-            <div>
-              <span className="font-serif-editorial text-5xl md:text-6xl font-bold text-amber-400 block mb-2">
-                0
-              </span>
-              <p className="text-stone-400 text-sm font-medium">Distractions, social clutter, or ad trackers</p>
-            </div>
-          </div>
+      {/* ============================ CAPABILITIES ============================ */}
+      <section className="bg-[var(--bg-inverse)] text-[var(--text-inverse)] relative overflow-hidden">
+        {/* Moody private study backdrop */}
+        <div className="absolute inset-0 pointer-events-none select-none" aria-hidden="true">
+          <img
+            src="/images/dark-study-bg.jpg"
+            alt=""
+            className="w-full h-full object-cover object-center opacity-55"
+          />
+          <div
+            className="absolute inset-0"
+            style={{
+              background:
+                'linear-gradient(90deg, rgba(21,19,17,0.86) 0%, rgba(21,19,17,0.68) 55%, rgba(21,19,17,0.82) 100%)',
+            }}
+          />
+        </div>
+        <div className="absolute inset-0 paper-grain opacity-[0.4] mix-blend-overlay pointer-events-none" aria-hidden="true" />
+        <div className="relative max-w-7xl mx-auto px-5 sm:px-8 py-20 md:py-28 grid grid-cols-1 lg:grid-cols-12 gap-14">
+          <div className="lg:col-span-5">
+            <div className="eyebrow !text-[#9B9387] mb-5">The reading ritual</div>
+            <h2 className="font-serif-editorial text-[42px] sm:text-[54px] leading-[1.02] tracking-[-0.025em]">
+              What can you do <span className="italic text-[#D9926F]">with Leaflet?</span>
+            </h2>
 
-          {/* Capability Explanation Grid */}
-          <div className="pt-16 grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
-            <div className="space-y-6">
-              <h2 className="font-serif-editorial text-3xl sm:text-4xl font-bold leading-tight">
-                What can you do with Leaflet?
-              </h2>
-              <ul className="space-y-4 text-stone-300 text-base">
-                <li className="flex items-start gap-3">
-                  <CheckCircle2 className="w-5 h-5 text-amber-400 shrink-0 mt-0.5" />
-                  <span><strong>Highlight & Annotate:</strong> Select any passage to highlight in vibrant colors and attach sticky notes.</span>
-                </li>
-                <li className="flex items-start gap-3">
-                  <CheckCircle2 className="w-5 h-5 text-amber-400 shrink-0 mt-0.5" />
-                  <span><strong>Interactive Page Stickers:</strong> Place ⭐ ❤️ 💡 🔥 📌 stickers anywhere on pages to flag key insights.</span>
-                </li>
-                <li className="flex items-start gap-3">
-                  <CheckCircle2 className="w-5 h-5 text-amber-400 shrink-0 mt-0.5" />
-                  <span><strong>Instant Search & TOC:</strong> Search through entire PDF text with highlighted snippets and TOC outline navigation.</span>
-                </li>
-                <li className="flex items-start gap-3">
-                  <CheckCircle2 className="w-5 h-5 text-amber-400 shrink-0 mt-0.5" />
-                  <span><strong>Notes Workspace & Export:</strong> Centralize thoughts across all your books and export as Markdown or JSON.</span>
-                </li>
-              </ul>
-            </div>
-
-            <div className="p-6 rounded-2xl bg-stone-900 border border-stone-800 shadow-xl space-y-4">
-              <div className="flex items-center justify-between text-xs text-stone-400 border-b border-stone-800 pb-3">
-                <span className="font-mono text-amber-400">PDF Reader Canvas Engine</span>
+            {/* Pull quote */}
+            <figure className="mt-12 border-l-2 border-[#B4552E] pl-6">
+              <blockquote className="font-reading italic text-[20px] leading-[1.55] text-[#ECE7DE]">
+                &ldquo;Books are a uniquely portable magic. Leaflet gives that magic a quiet home.&rdquo;
+              </blockquote>
+              <figcaption className="mt-5 flex flex-wrap items-center gap-x-4 gap-y-2 text-[12px] text-[#9B9387]">
+                <span>Auto-saved Reading Progress</span>
+                <span className="w-1 h-1 rounded-full bg-[#5a544b]" />
                 <span>Sepia / Dark / Light Themes</span>
-              </div>
-              <p className="font-serif-editorial text-lg text-amber-100 italic leading-relaxed">
-                "Books are a uniquely portable magic. Leaflet gives that magic a quiet home."
-              </p>
-              <div className="flex items-center justify-between pt-2">
-                <span className="text-xs text-stone-400">Auto-saved Reading Progress</span>
-                <span className="px-2.5 py-1 rounded bg-stone-800 text-amber-300 text-xs font-medium">
-                  Resume Anywhere
-                </span>
-              </div>
-            </div>
+                <span className="w-1 h-1 rounded-full bg-[#5a544b]" />
+                <span className="text-[#D9926F]">Resume Anywhere</span>
+              </figcaption>
+            </figure>
           </div>
+
+          <ol className="lg:col-span-7 lg:pl-8 border-t border-[#2f2c28]">
+            {[
+              { t: 'Highlight & Annotate', d: 'Select any passage to highlight in vibrant colors and attach sticky notes.' },
+              { t: 'Interactive Page Stickers', d: 'Place ⭐ ❤️ 💡 🔥 📌 stickers anywhere on pages to flag key insights.' },
+              { t: 'Instant Search & TOC', d: 'Search through entire PDF text with highlighted snippets and TOC outline navigation.' },
+              { t: 'Notes Workspace & Export', d: 'Centralize thoughts across all your books and export as Markdown or JSON.' },
+            ].map((item, i) => (
+              <li
+                key={item.t}
+                className="group grid grid-cols-[3rem_1fr] sm:grid-cols-[4rem_1fr_auto] items-baseline gap-x-4 py-6 border-b border-[#2f2c28]"
+              >
+                <span className="font-serif-editorial text-[22px] text-[#7D756A] tabular">
+                  {String(i + 1).padStart(2, '0')}
+                </span>
+                <div>
+                  <h3 className="text-[16.5px] font-medium tracking-[-0.01em] text-[#F4F1EA]">{item.t}</h3>
+                  <p className="mt-1.5 text-[14.5px] leading-relaxed text-[#A8A298] max-w-lg">{item.d}</p>
+                </div>
+                <ArrowUpRight
+                  className="hidden sm:block w-4 h-4 text-[#635D54] transition-colors duration-300 group-hover:text-[#D9926F]"
+                  strokeWidth={1.5}
+                />
+              </li>
+            ))}
+          </ol>
         </div>
       </section>
 
-      {/* --- FEATURES SHOWCASE GRID --- */}
-      <section className="py-24 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto w-full">
-        <div className="text-center max-w-2xl mx-auto mb-16">
-          <h2 className="font-serif-editorial text-4xl sm:text-5xl font-bold tracking-tight mb-4">
-            Everything you need to read deeply
+      {/* ============================== FEATURES ============================== */}
+      <section className="max-w-7xl mx-auto w-full px-5 sm:px-8 py-20 md:py-28">
+        <div className="grid grid-cols-1 md:grid-cols-12 gap-6 items-end mb-12 md:mb-16">
+          <h2 className="md:col-span-7 font-serif-editorial text-[42px] sm:text-[58px] leading-[1.0] tracking-[-0.03em]">
+            Everything you need to <span className="italic">read deeply</span>
           </h2>
-          <p className="text-lg text-[var(--text-muted)]">
+          <p className="md:col-span-4 md:col-start-9 text-[15.5px] leading-relaxed text-[var(--text-muted)]">
             Built for readers, researchers, and thinkers who demand quiet quality.
           </p>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-          <div className="p-8 rounded-2xl bg-[var(--bg-card)] border border-[var(--border-main)] space-y-4 hover:shadow-lg transition-shadow">
-            <div className="w-12 h-12 rounded-xl bg-amber-100 text-amber-800 flex items-center justify-center">
-              <Highlighter className="w-6 h-6" />
-            </div>
-            <h3 className="font-serif-editorial text-2xl font-bold">Contextual Highlighting</h3>
-            <p className="text-[var(--text-muted)] text-sm leading-relaxed">
+        <div className="grid grid-cols-1 md:grid-cols-6 gap-px bg-[var(--border-main)] border border-[var(--border-main)] rounded-[16px] overflow-hidden shadow-[var(--shadow-subtle)]">
+          {/* Contextual Highlighting — wide */}
+          <article className="md:col-span-4 bg-[var(--bg-surface)] p-8 sm:p-10 flex flex-col">
+            <FeatureHead index="01" title="Contextual Highlighting">
               Highlight text in five distinct colors. Attach detailed notes to passages and jump back to exact offsets whenever you return.
-            </p>
-          </div>
-
-          <div className="p-8 rounded-2xl bg-[var(--bg-card)] border border-[var(--border-main)] space-y-4 hover:shadow-lg transition-shadow">
-            <div className="w-12 h-12 rounded-xl bg-rose-100 text-rose-800 flex items-center justify-center">
-              <Smile className="w-6 h-6" />
+            </FeatureHead>
+            <div className="mt-8 p-5 rounded-[10px] bg-[var(--bg-main)] border border-[var(--border-subtle)] grid sm:grid-cols-[1fr_200px] gap-6 items-start">
+              <p className="font-reading text-[16.5px] leading-[1.75] text-[#2c2825]">
+                For centuries, great thinkers did not merely read books — they conversed with them.{' '}
+                <mark className="bg-[#fef08a] mix-blend-multiply text-inherit px-0.5 rounded-[2px]">
+                  Marginalia turns passive consumption into active dialogue.
+                </mark>{' '}
+                When you underline a sentence, you are{' '}
+                <mark className="bg-[#bbf7d0] mix-blend-multiply text-inherit px-0.5 rounded-[2px]">
+                  codifying your own intellectual evolution.
+                </mark>
+              </p>
+              <div className="relative sm:pl-5 sm:border-l border-[var(--border-main)]">
+                <div className="eyebrow mb-2">Note · p. 2</div>
+                <p className="text-[13px] leading-relaxed text-[var(--text-muted)]">
+                  Montaigne&apos;s margins as a model — write back to the author.
+                </p>
+                <div className="mt-4 flex gap-1.5">
+                  {['#fef08a', '#bbf7d0', '#bfdbfe', '#fbcfe8', '#fed7aa'].map((c) => (
+                    <span key={c} className="w-4 h-4 rounded-full ring-1 ring-black/10" style={{ backgroundColor: c }} />
+                  ))}
+                </div>
+              </div>
             </div>
-            <h3 className="font-serif-editorial text-2xl font-bold">Interactive Stickers</h3>
-            <p className="text-[var(--text-muted)] text-sm leading-relaxed">
+          </article>
+
+          {/* Interactive Stickers — tall */}
+          <article className="md:col-span-2 md:row-span-2 bg-[#ECE6DA] p-8 sm:p-10 flex flex-col">
+            <FeatureHead index="02" title="Interactive Stickers">
               Place, move, scale, and rotate emoji stickers directly on PDF canvas pages to visibly mark your emotional reactions and key ideas.
-            </p>
-          </div>
-
-          <div className="p-8 rounded-2xl bg-[var(--bg-card)] border border-[var(--border-main)] space-y-4 hover:shadow-lg transition-shadow">
-            <div className="w-12 h-12 rounded-xl bg-emerald-100 text-emerald-800 flex items-center justify-center">
-              <FileText className="w-6 h-6" />
+            </FeatureHead>
+            <div className="mt-8 flex-1 flex items-end justify-center">
+              <div className="relative w-full max-w-[240px] aspect-[3/4] bg-white rounded-[3px] shadow-[var(--shadow-page)] p-6">
+                <div className="h-px bg-[#dfd7cb]" />
+                <div className="mt-3 h-2 w-16 bg-[#e6dfd5] rounded-full" />
+                <div className="mt-3 h-3 w-36 bg-[#d6cdc0] rounded-full" />
+                <div className="mt-5 space-y-2">
+                  {[100, 92, 96, 70, 0, 98, 88, 94, 60].map((w, i) =>
+                    w === 0 ? (
+                      <div key={i} className="h-2" />
+                    ) : (
+                      <div key={i} className="h-[5px] bg-[#ebe5dc] rounded-full" style={{ width: `${w}%` }} />
+                    )
+                  )}
+                </div>
+                <span className="absolute left-[62%] top-[36%] text-[26px] drop-shadow-md -rotate-6">💡</span>
+                <span className="absolute left-[18%] top-[70%] text-[22px] drop-shadow-md rotate-3">📌</span>
+                <span className="absolute left-[46%] top-[20%] -translate-x-1/2 -translate-y-full popover-dark text-[10.5px] px-2.5 py-1 whitespace-nowrap">
+                  Insight: revisit in ch. III
+                </span>
+              </div>
             </div>
-            <h3 className="font-serif-editorial text-2xl font-bold">Notes Workspace</h3>
-            <p className="text-[var(--text-muted)] text-sm leading-relaxed">
+          </article>
+
+          {/* Notes Workspace */}
+          <article className="md:col-span-2 bg-[var(--bg-surface)] p-8 sm:p-10 flex flex-col">
+            <FeatureHead index="03" title="Notes Workspace">
               A dedicated central workspace bringing together all extracted quotes, notes, and highlights from every book in your collection.
-            </p>
-          </div>
+            </FeatureHead>
+            <div className="mt-7 space-y-0 border-t border-[var(--border-main)]">
+              {[
+                ['The Art of Deep Reading', 'p. 1'],
+                ['Meditations', 'p. 48'],
+                ['The Shallows', 'p. 112'],
+              ].map(([b, p]) => (
+                <div
+                  key={b}
+                  className="flex items-center justify-between py-2.5 border-b border-[var(--border-subtle)] text-[13px]"
+                >
+                  <span className="font-reading italic text-[var(--text-main)]">{b}</span>
+                  <span className="text-[var(--text-subtle)] tabular text-[12px]">{p}</span>
+                </div>
+              ))}
+            </div>
+          </article>
+
+          {/* Instant Search */}
+          <article className="md:col-span-2 bg-[var(--bg-surface)] p-8 sm:p-10 flex flex-col">
+            <FeatureHead index="04" title="Instant Search">
+              Search through entire PDF text with highlighted snippets and TOC outline navigation.
+            </FeatureHead>
+            <div className="mt-7 space-y-2.5">
+              <div className="h-9 rounded-[8px] border border-[var(--border-main)] bg-[var(--bg-main)] flex items-center gap-2 px-3 text-[13px]">
+                <Search className="w-3.5 h-3.5 text-[var(--text-subtle)]" strokeWidth={1.75} />
+                <span>attention</span>
+                <span className="ml-auto text-[11px] text-[var(--text-subtle)] tabular">2 pages</span>
+              </div>
+              <div className="px-3 py-2 rounded-md bg-[var(--bg-main)]/60 text-[12.5px] leading-snug text-[var(--text-muted)]">
+                <span className="text-[11px] text-[var(--accent-main)] tabular mr-2 font-medium">p. 1</span>
+                …The Lost Art of Focused{' '}
+                <mark className="bg-[var(--accent-light)] text-[var(--accent-ink)] rounded-[2px] px-0.5">
+                  Attention
+                </mark>
+                …
+              </div>
+            </div>
+          </article>
+
+          {/* Reading progress */}
+          <article className="md:col-span-3 bg-[var(--bg-surface)] p-8 sm:p-10 flex flex-col">
+            <FeatureHead index="05" title="Reading Progress">
+              Auto-saved Reading Progress — your page is remembered as you read, so you can resume anywhere.
+            </FeatureHead>
+            <div className="mt-7 p-4 rounded-[10px] bg-[var(--bg-main)] border border-[var(--border-subtle)]">
+              <div className="flex items-baseline justify-between text-[12.5px] text-[var(--text-muted)] tabular">
+                <span>Page 2 of 3</span>
+                <span className="font-serif-editorial text-[28px] text-[var(--text-main)] leading-none">50%</span>
+              </div>
+              <div className="mt-3 h-[3px] rounded-full bg-[var(--bg-card)] overflow-hidden">
+                <div className="h-full w-1/2 bg-[var(--accent-main)] rounded-full" />
+              </div>
+            </div>
+          </article>
+
+          {/* Personal library */}
+          <article className="md:col-span-3 bg-[var(--bg-surface)] p-8 sm:p-10 flex flex-col">
+            <FeatureHead index="06" title="Personal Library">
+              Upload your own PDFs, build your digital library, and experience reading without noise.
+            </FeatureHead>
+            <div className="mt-7 flex items-end gap-3">
+              {[
+                { t: 'The Art of Deep Reading', bg: '#262320', fg: '#EFECE6', h: 'h-28' },
+                { t: 'Meditations', bg: '#5B3424', fg: '#F4EAE2', h: 'h-24' },
+                { t: 'Walden', bg: '#2F3D34', fg: '#EAECE5', h: 'h-[104px]' },
+                { t: 'Essays', bg: '#E7E0D3', fg: '#23201C', h: 'h-[92px]' },
+              ].map((b) => (
+                <div
+                  key={b.t}
+                  className={`${b.h} w-[76px] rounded-[3px] p-2.5 flex items-end shadow-[inset_4px_0_0_rgba(0,0,0,0.16),0_8px_16px_-8px_rgba(31,29,26,0.45)]`}
+                  style={{ backgroundColor: b.bg, color: b.fg }}
+                >
+                  <span className="font-serif-editorial text-[12px] leading-[1.1]">{b.t}</span>
+                </div>
+              ))}
+            </div>
+          </article>
         </div>
       </section>
 
-      {/* --- FINAL CTA BANNER --- */}
-      <section className="pb-24 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto w-full">
-        <div className="rounded-3xl bg-stone-900 text-[#F5F4F0] p-10 md:p-16 flex flex-col md:flex-row items-center justify-between gap-8 shadow-2xl relative overflow-hidden">
-          <div className="space-y-4 max-w-xl z-10">
-            <h2 className="font-serif-editorial text-3xl sm:text-4xl md:text-5xl font-bold leading-tight">
-              A Million Books In Your Pocket
+      {/* ============================== FINAL CTA ============================== */}
+      <section className="px-5 sm:px-8 pb-20 md:pb-28 max-w-7xl mx-auto w-full">
+        <div className="relative overflow-hidden rounded-[20px] bg-[var(--bg-inverse)] text-[var(--text-inverse)] px-8 py-14 sm:px-14 sm:py-20 flex flex-col lg:flex-row lg:items-center justify-between gap-10 shadow-[var(--shadow-lg)]">
+          <div className="pointer-events-none absolute inset-0 select-none" aria-hidden="true">
+            <img
+              src="/images/dark-study-bg.jpg"
+              alt=""
+              className="w-full h-full object-cover object-right opacity-45"
+            />
+            <div
+              className="absolute inset-0"
+              style={{
+                background:
+                  'linear-gradient(90deg, rgba(22,20,18,0.95) 0%, rgba(22,20,18,0.82) 55%, rgba(22,20,18,0.58) 100%)',
+              }}
+            />
+          </div>
+          <div className="relative max-w-xl">
+            <div className="eyebrow !text-[#D9926F] mb-4">Begin your library</div>
+            <h2 className="font-serif-editorial text-[44px] sm:text-[62px] leading-[0.98] tracking-[-0.03em]">
+              A Million Books <span className="italic text-[#D9926F]">In Your Pocket</span>
             </h2>
-            <p className="text-stone-300 text-base">
+            <p className="mt-5 text-[15.5px] leading-relaxed text-[#A8A298]">
               Upload your own PDFs, build your digital library, and experience reading without noise.
             </p>
           </div>
 
-          <div className="flex flex-col sm:flex-row items-center gap-4 z-10 w-full md:w-auto">
-            <Link
-              href="/register"
-              className="w-full sm:w-auto px-8 py-4 rounded-xl bg-[var(--accent-main)] text-white font-semibold hover:bg-[var(--accent-hover)] transition-all shadow-lg text-center"
-            >
+          <div className="relative flex flex-col sm:flex-row items-stretch sm:items-center gap-3 shrink-0">
+            <Link href="/register" className="btn btn-accent btn-lg">
               Create Account
             </Link>
             <button
               onClick={handleLaunchDemo}
-              className="w-full sm:w-auto px-8 py-4 rounded-xl bg-stone-800 text-stone-200 font-semibold border border-stone-700 hover:bg-stone-700 transition-all text-center"
+              className="btn btn-lg bg-[#2A2724] text-[#F4F1EA] border border-[#3E3934] hover:bg-[#35312D]"
             >
               Try Demo Reader
             </button>
@@ -366,17 +407,54 @@ export default function LandingPage() {
         </div>
       </section>
 
-      {/* --- FOOTER --- */}
-      <footer className="mt-auto border-t border-[var(--border-main)] bg-[var(--bg-surface)] py-8 px-4 sm:px-6 lg:px-8">
-        <div className="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-[var(--text-muted)]">
-          <div className="flex items-center gap-2">
-            <BookOpen className="w-4 h-4 text-[var(--accent-main)]" />
-            <span className="font-serif-editorial font-bold text-sm text-[var(--text-main)]">leaflet</span>
-            <span>— Read. Mark. Remember.</span>
+      {/* ============================== FOOTER ============================== */}
+      <footer className="mt-auto border-t border-[var(--border-main)] bg-[var(--bg-surface)]">
+        <div className="max-w-7xl mx-auto px-5 sm:px-8 py-9 flex flex-col md:flex-row md:items-center justify-between gap-6">
+          <div className="flex items-center gap-4">
+            <Wordmark size="sm" />
+            <span className="h-4 w-px bg-[var(--border-main)]" />
+            <span className="font-reading italic text-[14px] text-[var(--text-muted)]">
+              Read. Mark. Remember.
+            </span>
           </div>
-          <p>© {new Date().getFullYear()} Leaflet Inc. All rights reserved.</p>
+          <div className="flex flex-wrap items-center gap-x-6 gap-y-2 text-[12.5px] text-[var(--text-subtle)]">
+            <Link href="/dashboard" className="hover:text-[var(--text-main)] transition-colors">
+              Library
+            </Link>
+            <Link href="/notes" className="hover:text-[var(--text-main)] transition-colors">
+              Notes Workspace
+            </Link>
+            <Link href="/stats" className="hover:text-[var(--text-main)] transition-colors">
+              Statistics
+            </Link>
+            <span className="hidden md:inline h-3 w-px bg-[var(--border-main)]" />
+            <p>© {new Date().getFullYear()} Leaflet Inc. All rights reserved.</p>
+          </div>
         </div>
       </footer>
     </div>
+  );
+}
+
+function FeatureHead({
+  index,
+  title,
+  children,
+}: {
+  index: string;
+  title: string;
+  children: React.ReactNode;
+}) {
+  return (
+    <header>
+      <div className="flex items-center gap-3 mb-3.5">
+        <span className="text-[11px] font-medium tabular text-[var(--accent-main)]">{index}</span>
+        <span className="h-px w-6 bg-[var(--border-strong)]" />
+      </div>
+      <h3 className="font-serif-editorial text-[28px] sm:text-[32px] leading-[1.05] tracking-[-0.02em]">
+        {title}
+      </h3>
+      <p className="mt-2.5 text-[14.5px] leading-relaxed text-[var(--text-muted)] max-w-md">{children}</p>
+    </header>
   );
 }

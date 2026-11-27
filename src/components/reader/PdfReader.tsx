@@ -26,6 +26,7 @@ import {
   Check,
   RotateCw,
   ExternalLink,
+  PanelLeft,
 } from 'lucide-react';
 
 // Configure pdfjs worker
@@ -1223,38 +1224,42 @@ export function PdfReader({ book }: PdfReaderProps) {
   const currentStickers = stickers.filter((s) => s.pageNumber === currentPage);
   const currentAnnotations = annotations.filter((a) => a.pageNumber === currentPage);
 
+  const readingPercent = ((currentPage - 1) / Math.max(numPages - 1, 1)) * 100;
+  const iconStroke = 1.75;
+
   return (
-    <div className={`h-screen max-h-screen w-screen overflow-hidden flex flex-col font-sans theme-${readerTheme} transition-colors duration-200`}>
+    <div className={`h-screen max-h-screen w-screen overflow-hidden flex flex-col font-sans theme-${readerTheme} bg-[var(--reader-canvas)] transition-colors duration-300`}>
       {/* --- READER HEADER TOOLBAR --- */}
-      <header className="h-14 shrink-0 border-b border-[var(--reader-border)] bg-[var(--reader-bg)] px-3 sm:px-4 flex items-center justify-between z-30 shadow-xs text-[var(--reader-text)] transition-colors">
+      <header className="relative h-12 shrink-0 border-b border-[var(--reader-border)] bg-[var(--reader-bg)] px-2 sm:px-3 flex items-center justify-between gap-2 z-30 text-[var(--reader-text)] transition-colors duration-300">
         {/* Left: Back & Title */}
-        <div className="flex items-center gap-2 sm:gap-3 shrink-0">
-          <Link
-            href="/dashboard"
-            className="p-1.5 rounded-xl hover:bg-black/10 dark:hover:bg-white/10 text-[var(--reader-text)] transition-colors"
-            title="Back to Library"
-          >
-            <ArrowLeft className="w-5 h-5" />
+        <div className="flex items-center gap-1 sm:gap-1.5 min-w-0 flex-1">
+          <Link href="/dashboard" className="tool-btn shrink-0" title="Back to Library">
+            <ArrowLeft className="w-4 h-4" strokeWidth={iconStroke} />
           </Link>
-          <span className="font-serif-editorial text-base sm:text-lg font-bold truncate max-w-[120px] sm:max-w-xs md:max-w-md text-[var(--reader-text)]">
-            {book.title}
-          </span>
+          <span className="tool-sep mx-1 hidden sm:block" />
+          <div className="min-w-0 leading-tight">
+            <span className="block font-serif-editorial text-[15px] sm:text-[17px] truncate max-w-[110px] sm:max-w-[220px] lg:max-w-sm text-[var(--reader-text)]">
+              {book.title}
+            </span>
+            {book.author && (
+              <span className="hidden lg:block text-[11px] text-[var(--reader-muted)] truncate max-w-sm">{book.author}</span>
+            )}
+          </div>
         </div>
 
-        {/* Center: Page Controls, Fit Width Toggle, Zoom */}
-        <div className="flex items-center gap-1.5 sm:gap-3">
-          {/* Page Navigation Pill */}
-          <div className="flex items-center bg-black/5 dark:bg-white/10 border border-[var(--reader-border)] rounded-xl px-1.5 py-1 text-xs font-bold text-[var(--reader-text)] shadow-xs">
+        {/* Center: Page Controls, Zoom, Fit */}
+        <div className="flex items-center gap-0.5 sm:gap-1 shrink-0">
+          <div className="tool-group">
             <button
               onClick={() => setCurrentPage((p) => Math.max(p - 1, 1))}
               disabled={currentPage <= 1}
-              className="p-1 text-[var(--reader-text)] disabled:opacity-30 hover:bg-black/10 dark:hover:bg-white/20 rounded-lg transition-colors"
+              className="tool-btn"
               title="Previous Page"
             >
-              <ChevronLeft className="w-4 h-4" />
+              <ChevronLeft className="w-4 h-4" strokeWidth={iconStroke} />
             </button>
 
-            <div className="flex items-center gap-1 px-1.5 font-mono font-bold text-[var(--reader-text)]">
+            <div className="flex items-center gap-1 px-0.5 text-[12px] tabular text-[var(--reader-text)]">
               <input
                 type="number"
                 min={1}
@@ -1264,135 +1269,112 @@ export function PdfReader({ book }: PdfReaderProps) {
                   const val = Number(e.target.value);
                   if (val >= 1 && val <= numPages) setCurrentPage(val);
                 }}
-                className="w-10 text-center bg-black/10 dark:bg-white/15 text-[var(--reader-text)] font-bold text-xs rounded border border-[var(--reader-border)] px-1 py-0.5 focus:outline-none focus:ring-1 focus:ring-[var(--accent-main)] [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
+                className="reader-input !w-9 h-[26px] text-center font-medium !text-[12px] px-0.5 [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
               />
-              <span className="text-[var(--reader-text)] opacity-90">/ {numPages}</span>
+              <span className="text-[var(--reader-muted)] whitespace-nowrap">/ {numPages}</span>
             </div>
 
             <button
               onClick={() => setCurrentPage((p) => Math.min(p + 1, numPages))}
               disabled={currentPage >= numPages}
-              className="p-1 text-[var(--reader-text)] disabled:opacity-30 hover:bg-black/10 dark:hover:bg-white/20 rounded-lg transition-colors"
+              className="tool-btn"
               title="Next Page"
             >
-              <ChevronRight className="w-4 h-4" />
+              <ChevronRight className="w-4 h-4" strokeWidth={iconStroke} />
             </button>
           </div>
 
-          {/* Fit Width / Full Width Toggle Button (Matching attached reference icon) */}
-          <button
-            onClick={toggleFitWidth}
-            className={`px-2.5 py-1 rounded-xl border text-xs font-bold flex items-center gap-1.5 transition-all shadow-xs ${
-              fitMode === 'width'
-                ? 'bg-[var(--accent-main)] text-white border-[var(--accent-main)] ring-1 ring-[var(--accent-main)]'
-                : 'bg-black/5 dark:bg-white/10 text-[var(--reader-text)] border-[var(--reader-border)] hover:bg-black/10 dark:hover:bg-white/20'
-            }`}
-            title={fitMode === 'width' ? "Switch to Fit Page" : "Switch to Fit Width / Full Width"}
-          >
-            <svg className="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-              <rect x="2" y="5" width="20" height="14" rx="3" />
-              <path d="m8 12-2-2 2-2" />
-              <path d="m16 12 2-2-2-2" />
-              <path d="M6 10h12" />
-            </svg>
-            <span className="hidden md:inline font-sans">{fitMode === 'width' ? 'Fit Page' : 'Fit Width'}</span>
-          </button>
+          <span className="tool-sep mx-1.5 hidden sm:block" />
 
           {/* Zoom Controls */}
-          <div className="hidden sm:flex items-center bg-black/5 dark:bg-white/10 border border-[var(--reader-border)] rounded-xl px-1.5 py-1 text-xs font-bold text-[var(--reader-text)] shadow-xs">
-            <button
-              onClick={() => setScale((s) => Math.max(s - 0.1, 0.5))}
-              className="p-1 text-[var(--reader-text)] hover:bg-black/10 dark:hover:bg-white/20 rounded-lg transition-colors"
-              title="Zoom Out"
-            >
-              <ZoomOut className="w-4 h-4" />
+          <div className="hidden sm:flex tool-group">
+            <button onClick={() => setScale((s) => Math.max(s - 0.1, 0.5))} className="tool-btn" title="Zoom Out">
+              <ZoomOut className="w-4 h-4" strokeWidth={iconStroke} />
             </button>
-            <span className="px-2 font-mono font-bold text-[var(--reader-text)]">
-              {Math.round(scale * 100)}%
-            </span>
-            <button
-              onClick={() => setScale((s) => Math.min(s + 0.1, 2.5))}
-              className="p-1 text-[var(--reader-text)] hover:bg-black/10 dark:hover:bg-white/20 rounded-lg transition-colors"
-              title="Zoom In"
-            >
-              <ZoomIn className="w-4 h-4" />
+            <span className="w-11 text-center text-[12px] tabular text-[var(--reader-text)]">{Math.round(scale * 100)}%</span>
+            <button onClick={() => setScale((s) => Math.min(s + 0.1, 2.5))} className="tool-btn" title="Zoom In">
+              <ZoomIn className="w-4 h-4" strokeWidth={iconStroke} />
             </button>
           </div>
+
+          <span className="tool-sep mx-1.5 hidden sm:block" />
+
+          {/* Fit Width / Fit Page Toggle */}
+          <button
+            onClick={toggleFitWidth}
+            data-active={fitMode === 'width'}
+            className="tool-btn px-2"
+            title={fitMode === 'width' ? 'Switch to Fit Page' : 'Switch to Fit Width / Full Width'}
+          >
+            <svg className="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round">
+              <rect x="3" y="5" width="18" height="14" rx="2.5" />
+              <path d="m8 12-2-2 2-2" transform="translate(0 2)" />
+              <path d="m16 12 2-2-2-2" transform="translate(0 2)" />
+            </svg>
+            <span className="hidden md:inline">{fitMode === 'width' ? 'Fit Page' : 'Fit Width'}</span>
+          </button>
         </div>
 
-        {/* Right: Theme Switcher, Bookmark, Sidebar Toggle */}
-        <div className="flex items-center gap-1.5 sm:gap-2">
-          {/* Theme Selector */}
-          <div className="flex items-center bg-black/5 dark:bg-white/10 border border-[var(--reader-border)] rounded-xl p-1 text-xs shadow-xs">
+        {/* Right: Theme, Bookmark, Help, Sidebar */}
+        <div className="flex items-center justify-end gap-0.5 sm:gap-1 flex-1 min-w-0">
+          <div className="segmented !bg-[var(--reader-surface)] !border-[var(--reader-border)] shrink-0">
             <button
               onClick={() => setReaderTheme('light')}
-              className={`p-1.5 rounded-lg transition-all ${
-                readerTheme === 'light'
-                  ? 'bg-white text-stone-950 font-bold shadow-xs'
-                  : 'text-[var(--reader-text)] opacity-70 hover:opacity-100'
-              }`}
+              data-active={readerTheme === 'light'}
+              className="!text-[var(--reader-muted)] data-[active=true]:!text-[#1F1D1A] data-[active=true]:!bg-white"
               title="Light Theme"
             >
-              <Sun className="w-3.5 h-3.5" />
+              <Sun className="w-3.5 h-3.5" strokeWidth={iconStroke} />
             </button>
             <button
               onClick={() => setReaderTheme('sepia')}
-              className={`px-2 py-1 rounded-lg font-serif font-bold text-[11px] transition-all ${
-                readerTheme === 'sepia'
-                  ? 'bg-[#F4ECD8] text-[#3B3228] shadow-xs'
-                  : 'text-[var(--reader-text)] opacity-70 hover:opacity-100'
-              }`}
+              data-active={readerTheme === 'sepia'}
+              className="font-reading !text-[11.5px] !px-1.5 sm:!px-2 !text-[var(--reader-muted)] data-[active=true]:!text-[#3A3127] data-[active=true]:!bg-[#F5EDDC]"
               title="Sepia Paper Theme"
             >
               Sepia
             </button>
             <button
               onClick={() => setReaderTheme('dark')}
-              className={`p-1.5 rounded-lg transition-all ${
-                readerTheme === 'dark'
-                  ? 'bg-stone-900 text-stone-100 font-bold shadow-xs'
-                  : 'text-[var(--reader-text)] opacity-70 hover:opacity-100'
-              }`}
+              data-active={readerTheme === 'dark'}
+              className="!text-[var(--reader-muted)] data-[active=true]:!text-[#EDEAE3] data-[active=true]:!bg-[#2A2826]"
               title="Dark Theme"
             >
-              <Moon className="w-3.5 h-3.5" />
+              <Moon className="w-3.5 h-3.5" strokeWidth={iconStroke} />
             </button>
           </div>
 
-          {/* Bookmark Button */}
+          <span className="tool-sep mx-1 hidden sm:block" />
+
           <button
             onClick={handleToggleBookmark}
-            className={`p-2 rounded-xl border transition-colors shadow-xs ${
-              isPageBookmarked
-                ? 'bg-amber-500 text-white border-amber-500'
-                : 'bg-black/5 dark:bg-white/10 text-[var(--reader-text)] border-[var(--reader-border)] hover:bg-black/10 dark:hover:bg-white/20'
-            }`}
+            data-active={isPageBookmarked}
+            className={`tool-btn ${isPageBookmarked ? '!text-[var(--accent-main)]' : ''}`}
             title="Bookmark Page"
           >
-            <Bookmark className={`w-4 h-4 ${isPageBookmarked ? 'fill-white' : ''}`} />
+            <Bookmark className={`w-4 h-4 ${isPageBookmarked ? 'fill-[var(--accent-main)]' : ''}`} strokeWidth={iconStroke} />
           </button>
 
-          {/* Keyboard Shortcut Help */}
-          <button
-            onClick={() => setHelpOpen(true)}
-            className="p-2 rounded-xl bg-black/5 dark:bg-white/10 text-[var(--reader-text)] border border-[var(--reader-border)] hover:bg-black/10 dark:hover:bg-white/20 transition-colors shadow-xs"
-            title="Shortcuts Help"
-          >
-            <HelpCircle className="w-4 h-4" />
+          <button onClick={() => setHelpOpen(true)} className="tool-btn hidden xs:inline-flex sm:inline-flex" title="Shortcuts Help">
+            <HelpCircle className="w-4 h-4" strokeWidth={iconStroke} />
           </button>
 
-          {/* Sidebar Toggle */}
           <button
             onClick={() => setSidebarOpen(!sidebarOpen)}
-            className={`p-2 rounded-xl border transition-colors shadow-xs ${
-              sidebarOpen
-                ? 'bg-[var(--text-main)] text-[var(--bg-main)] border-[var(--text-main)]'
-                : 'bg-black/5 dark:bg-white/10 text-[var(--reader-text)] border-[var(--reader-border)] hover:bg-black/10 dark:hover:bg-white/20'
-            }`}
+            data-active={sidebarOpen}
+            className="tool-btn"
             title="Toggle Sidebar"
           >
-            <List className="w-4 h-4" />
+            <PanelLeft className="w-4 h-4" strokeWidth={iconStroke} />
           </button>
+        </div>
+
+        {/* Reading progress hairline */}
+        <div className="absolute left-0 right-0 -bottom-px h-[2px] pointer-events-none">
+          <div
+            className="h-full bg-[var(--accent-main)] transition-[width] duration-500 ease-out"
+            style={{ width: `${readingPercent}%` }}
+          />
         </div>
       </header>
 
@@ -1400,47 +1382,19 @@ export function PdfReader({ book }: PdfReaderProps) {
       <div className="flex-1 flex min-h-0 overflow-hidden relative">
         {/* --- SIDEBAR --- */}
         {sidebarOpen && (
-          <aside className="w-80 shrink-0 h-full border-r border-[var(--reader-border)] bg-[var(--reader-bg)] text-[var(--reader-text)] flex flex-col z-20 shadow-md min-h-0">
+          <aside className="animate-panel w-[300px] max-w-[86vw] shrink-0 h-full border-r border-[var(--reader-border)] bg-[var(--reader-bg)] text-[var(--reader-text)] flex flex-col z-20 min-h-0 max-md:absolute max-md:inset-y-0 max-md:left-0 max-md:shadow-[var(--shadow-lg)] transition-colors duration-300">
             {/* Sidebar Tabs */}
-            <div className="shrink-0 flex border-b border-[var(--reader-border)] text-xs font-semibold">
-              <button
-                onClick={() => setActiveTab('toc')}
-                className={`flex-1 py-3 border-b-2 text-center transition-colors ${
-                  activeTab === 'toc'
-                    ? 'border-[var(--accent-main)] text-[var(--accent-main)] font-bold'
-                    : 'border-transparent text-[var(--reader-muted)] hover:text-[var(--reader-text)]'
-                }`}
-              >
+            <div className="shrink-0 flex border-b border-[var(--reader-border)] px-1.5">
+              <button onClick={() => setActiveTab('toc')} data-active={activeTab === 'toc'} className="reader-tab">
                 Outline
               </button>
-              <button
-                onClick={() => setActiveTab('annotations')}
-                className={`flex-1 py-3 border-b-2 text-center transition-colors ${
-                  activeTab === 'annotations'
-                    ? 'border-[var(--accent-main)] text-[var(--accent-main)] font-bold'
-                    : 'border-transparent text-[var(--reader-muted)] hover:text-[var(--reader-text)]'
-                }`}
-              >
-                Notes ({annotations.length + bookmarks.length})
+              <button onClick={() => setActiveTab('annotations')} data-active={activeTab === 'annotations'} className="reader-tab">
+                Notes <span className="ml-0.5 text-[var(--reader-muted)] tabular font-normal">{annotations.length + bookmarks.length}</span>
               </button>
-              <button
-                onClick={() => setActiveTab('stickers')}
-                className={`flex-1 py-3 border-b-2 text-center transition-colors ${
-                  activeTab === 'stickers'
-                    ? 'border-[var(--accent-main)] text-[var(--accent-main)] font-bold'
-                    : 'border-transparent text-[var(--reader-muted)] hover:text-[var(--reader-text)]'
-                }`}
-              >
+              <button onClick={() => setActiveTab('stickers')} data-active={activeTab === 'stickers'} className="reader-tab">
                 Stickers
               </button>
-              <button
-                onClick={() => setActiveTab('search')}
-                className={`flex-1 py-3 border-b-2 text-center transition-colors ${
-                  activeTab === 'search'
-                    ? 'border-[var(--accent-main)] text-[var(--accent-main)] font-bold'
-                    : 'border-transparent text-[var(--reader-muted)] hover:text-[var(--reader-text)]'
-                }`}
-              >
+              <button onClick={() => setActiveTab('search')} data-active={activeTab === 'search'} className="reader-tab">
                 Search
               </button>
             </div>
@@ -1449,36 +1403,40 @@ export function PdfReader({ book }: PdfReaderProps) {
             <div className="flex-1 min-h-0 overflow-y-auto p-4 space-y-4">
               {/* TOC TAB */}
               {activeTab === 'toc' && (
-                <div className="space-y-2">
-                  <h3 className="text-xs font-extrabold uppercase tracking-wider text-[var(--reader-muted)]">Table of Contents</h3>
+                <div className="space-y-3 animate-fadeIn">
+                  <h3 className="reader-section-title">Table of Contents</h3>
                   {isDetectingToc ? (
                     <div className="space-y-2 pt-1 animate-fadeIn">
-                      <div className="flex items-center gap-2 text-xs text-[var(--reader-muted)] pb-1">
-                        <div className="w-3.5 h-3.5 border-2 border-[var(--accent-main)] border-t-transparent rounded-full animate-spin shrink-0" />
+                      <div className="flex items-center gap-2 text-[12px] text-[var(--reader-muted)] pb-1">
+                        <div className="w-3 h-3 border-[1.5px] border-[var(--accent-main)] border-t-transparent rounded-full animate-spin shrink-0" />
                         <span>Detecting chapters and outline...</span>
                       </div>
                       {[...Array(5)].map((_, i) => (
-                        <div key={i} className="h-9 rounded-xl bg-black/5 dark:bg-white/10 animate-pulse" />
+                        <div key={i} className="h-8 rounded-md bg-[var(--reader-hover)] animate-pulse" style={{ width: `${92 - i * 7}%` }} />
                       ))}
                     </div>
                   ) : toc.length === 0 ? (
-                    <p className="text-xs text-[var(--reader-muted)] italic">No document outline available.</p>
+                    <p className="text-[12.5px] text-[var(--reader-muted)] font-reading italic">No document outline available.</p>
                   ) : (
-                    <div className="space-y-1">
-                      {toc.map((item, idx) => (
-                        <button
-                          key={idx}
-                          onClick={() => setCurrentPage(item.pageNumber)}
-                          className={`w-full text-left px-3 py-2.5 rounded-xl text-xs font-semibold flex items-center justify-between transition-colors border ${
-                            currentPage === item.pageNumber
-                              ? 'bg-[var(--accent-light)] text-[var(--accent-main)] font-bold border-[var(--accent-main)]/30'
-                              : 'text-[var(--reader-text)] border-transparent hover:bg-black/5 dark:hover:bg-white/10'
-                          }`}
-                        >
-                          <span className="truncate font-semibold text-[var(--reader-text)]">{item.title}</span>
-                          <span className="text-[11px] font-mono font-bold text-[var(--reader-muted)] shrink-0 ml-2">p.{item.pageNumber}</span>
-                        </button>
-                      ))}
+                    <div className="-mx-1.5">
+                      {toc.map((item, idx) => {
+                        const isActive = currentPage === item.pageNumber;
+                        return (
+                          <button
+                            key={idx}
+                            onClick={() => setCurrentPage(item.pageNumber)}
+                            className={`relative w-full text-left pl-3.5 pr-2 py-2 rounded-md text-[13px] flex items-baseline justify-between gap-3 transition-colors ${
+                              isActive
+                                ? 'bg-[var(--reader-active)] text-[var(--reader-text)] font-medium'
+                                : 'text-[var(--reader-text)] hover:bg-[var(--reader-hover)]'
+                            }`}
+                          >
+                            {isActive && <span className="absolute left-1 top-2 bottom-2 w-[2px] rounded-full bg-[var(--accent-main)]" />}
+                            <span className="truncate">{item.title}</span>
+                            <span className="text-[11px] tabular text-[var(--reader-muted)] shrink-0">{item.pageNumber}</span>
+                          </button>
+                        );
+                      })}
                     </div>
                   )}
                 </div>
@@ -1486,46 +1444,46 @@ export function PdfReader({ book }: PdfReaderProps) {
 
               {/* ANNOTATIONS & BOOKMARKS TAB */}
               {activeTab === 'annotations' && (
-                <div className="space-y-4">
+                <div className="space-y-5 animate-fadeIn">
                   {/* Bookmarks Section */}
-                  <div className="space-y-2">
+                  <div className="space-y-2.5">
                     <div className="flex items-center justify-between">
-                      <h3 className="text-xs font-extrabold uppercase tracking-wider text-[var(--reader-muted)] flex items-center gap-1.5">
-                        <Bookmark className="w-3.5 h-3.5 text-amber-500 fill-amber-500" />
-                        <span>Bookmarks ({bookmarks.length})</span>
+                      <h3 className="reader-section-title flex items-center gap-1.5">
+                        <span>Bookmarks</span>
+                        <span className="tabular font-normal">{bookmarks.length}</span>
                       </h3>
                       <button
                         onClick={handleToggleBookmark}
-                        className={`px-2.5 py-1 rounded-lg text-xs font-bold transition-all flex items-center gap-1 shadow-xs ${
+                        className={`h-6 px-2 rounded-[5px] text-[11.5px] font-medium transition-colors flex items-center gap-1 border ${
                           isPageBookmarked
-                            ? 'bg-amber-500 text-white hover:bg-amber-600'
-                            : 'bg-black/5 dark:bg-white/10 text-[var(--reader-text)] hover:bg-[var(--accent-light)] hover:text-[var(--accent-main)] border border-[var(--reader-border)]'
+                            ? 'border-transparent bg-[var(--accent-main)] text-white hover:bg-[var(--accent-hover)]'
+                            : 'border-[var(--reader-border)] text-[var(--reader-text)] hover:bg-[var(--reader-hover)]'
                         }`}
                         title={isPageBookmarked ? 'Remove bookmark from this page' : 'Bookmark current page'}
                       >
-                        <Bookmark className={`w-3.5 h-3.5 ${isPageBookmarked ? 'fill-white' : ''}`} />
+                        <Bookmark className={`w-3 h-3 ${isPageBookmarked ? 'fill-white' : ''}`} strokeWidth={2} />
                         <span>{isPageBookmarked ? 'Bookmarked' : '+ Bookmark'}</span>
                       </button>
                     </div>
 
                     {bookmarks.length === 0 ? (
-                      <p className="text-xs text-[var(--reader-muted)] italic">
-                        No pages bookmarked yet. Click the bookmark icon in toolbar or press <kbd className="px-1 py-0.5 rounded bg-black/5 dark:bg-white/10 font-mono text-[10px]">B</kbd>.
+                      <p className="text-[12.5px] leading-relaxed text-[var(--reader-muted)]">
+                        No pages bookmarked yet. Click the bookmark icon in toolbar or press <kbd className="kbd !h-[18px] !min-w-[18px] !text-[10px] !bg-[var(--reader-surface)] !border-[var(--reader-border)] !text-[var(--reader-text)]">B</kbd>.
                       </p>
                     ) : (
-                      <div className="flex flex-wrap gap-2 pt-1">
+                      <div className="flex flex-wrap gap-1.5">
                         {bookmarks.map((bm) => (
                           <div
                             key={bm.id}
                             onClick={() => setCurrentPage(bm.pageNumber)}
-                            className={`group flex items-center gap-2 px-3 py-1.5 rounded-xl border text-xs font-semibold cursor-pointer transition-all shadow-xs ${
+                            className={`group flex items-center gap-1.5 h-7 pl-2 pr-1 rounded-md border text-[12px] cursor-pointer transition-colors ${
                               currentPage === bm.pageNumber
-                                ? 'bg-amber-500 text-white border-amber-600 shadow-amber-500/20'
-                                : 'bg-[var(--reader-surface)] text-[var(--reader-text)] border-[var(--reader-border)] hover:border-amber-500 hover:text-amber-500'
+                                ? 'bg-[var(--reader-text)] text-[var(--reader-bg)] border-transparent'
+                                : 'bg-[var(--reader-bg)] text-[var(--reader-text)] border-[var(--reader-border)] hover:bg-[var(--reader-hover)]'
                             }`}
                           >
-                            <span className="flex items-center gap-1">
-                              <Bookmark className={`w-3 h-3 ${currentPage === bm.pageNumber ? 'fill-white' : 'fill-amber-500 text-amber-500'}`} />
+                            <span className="flex items-center gap-1 tabular">
+                              <Bookmark className={`w-3 h-3 ${currentPage === bm.pageNumber ? 'fill-current' : 'fill-[var(--accent-main)] text-[var(--accent-main)]'}`} strokeWidth={2} />
                               <span>Page {bm.pageNumber}</span>
                             </span>
                             <button
@@ -1542,12 +1500,10 @@ export function PdfReader({ book }: PdfReaderProps) {
                                   console.error(err);
                                 }
                               }}
-                              className={`p-0.5 rounded-full hover:bg-black/20 transition-colors opacity-70 group-hover:opacity-100 ${
-                                currentPage === bm.pageNumber ? 'text-white' : 'text-[var(--reader-muted)] hover:text-red-500'
-                              }`}
+                              className="w-5 h-5 rounded flex items-center justify-center opacity-50 group-hover:opacity-100 hover:bg-black/10 transition-opacity"
                               title="Delete bookmark"
                             >
-                              ✕
+                              <X className="w-3 h-3" strokeWidth={2} />
                             </button>
                           </div>
                         ))}
@@ -1555,33 +1511,38 @@ export function PdfReader({ book }: PdfReaderProps) {
                     )}
                   </div>
 
-                  <hr className="border-[var(--reader-border)]" />
+                  <div className="h-px bg-[var(--reader-border)]" />
 
                   {/* Highlights & Notes Section */}
                   <div className="flex items-center justify-between">
-                    <h3 className="text-xs font-extrabold uppercase tracking-wider text-[var(--reader-muted)]">Highlights & Notes ({annotations.length})</h3>
+                    <h3 className="reader-section-title flex items-center gap-1.5">
+                      <span>Highlights &amp; Notes</span>
+                      <span className="tabular font-normal">{annotations.length}</span>
+                    </h3>
                     <button
                       onClick={() => setShowAddPageNote(!showAddPageNote)}
-                      className="px-2.5 py-1 rounded-lg bg-[var(--accent-main)] text-[var(--bg-main)] text-xs font-bold hover:opacity-90 transition-opacity flex items-center gap-1 shadow-xs"
+                      className="h-6 px-2 rounded-[5px] bg-[var(--reader-text)] text-[var(--reader-bg)] text-[11.5px] font-medium hover:opacity-85 transition-opacity flex items-center gap-1"
                       title="Add note to current page"
                     >
-                      <Plus className="w-3.5 h-3.5" />
+                      <Plus className="w-3 h-3" strokeWidth={2.25} />
                       <span>Note</span>
                     </button>
                   </div>
 
                   {/* Inline Add Page Note Form */}
                   {showAddPageNote && (
-                    <form onSubmit={handleAddPageNote} className="p-3 rounded-xl border border-[var(--accent-main)]/40 bg-[var(--reader-surface)] space-y-2.5 animate-fadeIn shadow-xs">
-                      <div className="flex items-center justify-between text-xs font-bold text-[var(--reader-muted)]">
+                    <form onSubmit={handleAddPageNote} className="reader-card p-3 space-y-2.5 animate-fadeIn !border-[color-mix(in_srgb,var(--accent-main)_40%,var(--reader-border))]">
+                      <div className="flex items-center justify-between text-[11.5px] text-[var(--reader-muted)]">
                         <span>Note on Page {currentPage}</span>
-                        <div className="flex items-center gap-1">
+                        <div className="flex items-center gap-1.5">
                           {HIGHLIGHT_COLORS.map((c) => (
                             <button
                               key={c.name}
                               type="button"
                               onClick={() => setPageNoteColor(c.value)}
-                              className={`w-3.5 h-3.5 rounded-full ${c.class} ${pageNoteColor === c.value ? 'ring-2 ring-offset-1 ring-[var(--accent-main)]' : ''}`}
+                              title={c.name}
+                              style={{ backgroundColor: c.value }}
+                              className={`w-3.5 h-3.5 rounded-full ring-1 ring-black/10 transition-shadow ${pageNoteColor === c.value ? 'ring-2 !ring-[var(--reader-text)] ring-offset-1 ring-offset-[var(--reader-bg)]' : ''}`}
                             />
                           ))}
                         </div>
@@ -1591,21 +1552,21 @@ export function PdfReader({ book }: PdfReaderProps) {
                         value={pageNoteText}
                         onChange={(e) => setPageNoteText(e.target.value)}
                         placeholder={`Write your thoughts for page ${currentPage}...`}
-                        className="w-full p-2 rounded-lg bg-black/5 dark:bg-white/10 text-xs text-[var(--reader-text)] border border-[var(--reader-border)] focus:outline-none focus:ring-1 focus:ring-[var(--accent-main)] resize-none"
+                        className="reader-input p-2.5 !text-[13px] leading-relaxed resize-none font-reading"
                         autoFocus
                       />
-                      <div className="flex items-center justify-end gap-2">
+                      <div className="flex items-center justify-end gap-1.5">
                         <button
                           type="button"
                           onClick={() => setShowAddPageNote(false)}
-                          className="px-2 py-1 text-xs text-[var(--reader-muted)] hover:text-[var(--reader-text)]"
+                          className="h-7 px-2.5 rounded-md text-[12px] text-[var(--reader-muted)] hover:text-[var(--reader-text)] hover:bg-[var(--reader-hover)]"
                         >
                           Cancel
                         </button>
                         <button
                           type="submit"
                           disabled={!pageNoteText.trim()}
-                          className="px-3 py-1 rounded-lg bg-[var(--accent-main)] text-[var(--bg-main)] text-xs font-bold disabled:opacity-50"
+                          className="h-7 px-3 rounded-md bg-[var(--accent-main)] text-white text-[12px] font-medium hover:bg-[var(--accent-hover)] disabled:opacity-40"
                         >
                           Save Note
                         </button>
@@ -1614,111 +1575,111 @@ export function PdfReader({ book }: PdfReaderProps) {
                   )}
 
                   {annotations.length === 0 ? (
-                    <p className="text-xs text-[var(--reader-muted)] italic">Click "+ Note" above or select any text on a page to create your first note.</p>
+                    <p className="text-[12.5px] leading-relaxed text-[var(--reader-muted)]">Click &quot;+ Note&quot; above or select any text on a page to create your first note.</p>
                   ) : (
-                    annotations.map((ann) => (
-                      <div
-                        key={ann.id}
-                        className="p-3 rounded-xl border border-[var(--reader-border)] bg-[var(--reader-surface)] space-y-2 text-xs shadow-xs hover:border-[var(--accent-main)] transition-colors group cursor-pointer text-[var(--reader-text)]"
-                        onClick={() => setCurrentPage(ann.pageNumber)}
-                      >
-                        <div className="flex items-center justify-between">
-                          <span className="font-mono text-[11px] font-bold text-[var(--accent-main)] bg-[var(--accent-light)] px-2 py-0.5 rounded-md">
-                            Page {ann.pageNumber}
-                          </span>
-                          <button
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              handleDeleteAnnotation(ann.id);
-                            }}
-                            className="opacity-0 group-hover:opacity-100 p-1 text-[var(--reader-muted)] hover:text-red-500 transition-opacity"
-                          >
-                            <Trash2 className="w-3.5 h-3.5" />
-                          </button>
-                        </div>
-
-                        <p
-                          className="italic font-serif-editorial text-[var(--reader-text)] p-2 rounded-lg border-l-2"
-                          style={{
-                            backgroundColor: `${ann.color || '#fef08a'}25`,
-                            borderLeftColor: ann.color || '#fef08a',
-                          }}
+                    <div className="space-y-2">
+                      {annotations.map((ann) => (
+                        <div
+                          key={ann.id}
+                          className="reader-card p-3 space-y-2 group cursor-pointer text-[var(--reader-text)]"
+                          onClick={() => setCurrentPage(ann.pageNumber)}
                         >
-                          "{ann.selectedText}"
-                        </p>
+                          <div className="flex items-center justify-between">
+                            <span className="flex items-center gap-2 text-[11px] text-[var(--reader-muted)] tabular">
+                              <span className="w-2 h-2 rounded-full ring-1 ring-black/10" style={{ backgroundColor: ann.color || '#fef08a' }} />
+                              Page {ann.pageNumber}
+                            </span>
+                            <button
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                handleDeleteAnnotation(ann.id);
+                              }}
+                              className="opacity-0 group-hover:opacity-100 w-6 h-6 rounded flex items-center justify-center text-[var(--reader-muted)] hover:text-[var(--danger)] hover:bg-[var(--reader-hover)] transition-opacity"
+                              title="Delete"
+                            >
+                              <Trash2 className="w-3.5 h-3.5" strokeWidth={iconStroke} />
+                            </button>
+                          </div>
 
-                        {ann.note && (
-                          <p className="text-[var(--reader-text)] opacity-90 font-sans border-l-2 border-[var(--accent-main)] pl-2">
-                            {ann.note}
+                          <p
+                            className="font-reading italic text-[13.5px] leading-[1.5] text-[var(--reader-text)] pl-2.5 border-l-2"
+                            style={{
+                              borderLeftColor: ann.color || '#fef08a',
+                            }}
+                          >
+                            &ldquo;{ann.selectedText}&rdquo;
                           </p>
-                        )}
-                      </div>
-                    ))
+
+                          {ann.note && (
+                            <p className="text-[12.5px] leading-relaxed text-[var(--reader-muted)] pl-2.5">
+                              {ann.note}
+                            </p>
+                          )}
+                        </div>
+                      ))}
+                    </div>
                   )}
                 </div>
               )}
 
               {/* STICKERS TAB */}
               {activeTab === 'stickers' && (
-                <div className="space-y-4 text-[var(--reader-text)]">
-                  <div className="space-y-2">
-                    <h3 className="text-xs font-extrabold uppercase tracking-wider text-[var(--reader-muted)]">
-                      Place Sticker on Page {currentPage}
-                    </h3>
-                    <div className="grid grid-cols-4 gap-2">
+                <div className="space-y-5 text-[var(--reader-text)] animate-fadeIn">
+                  <div className="space-y-2.5">
+                    <h3 className="reader-section-title">Place Sticker on Page {currentPage}</h3>
+                    <div className="grid grid-cols-4 gap-1.5">
                       {EMOJI_STICKERS.map((emoji) => (
                         <button
                           key={emoji}
                           onClick={() => handleAddSticker(emoji)}
-                          className="h-10 text-xl bg-black/5 dark:bg-white/10 hover:bg-[var(--accent-light)] border border-[var(--reader-border)] rounded-xl flex items-center justify-center transition-all hover:scale-110 shadow-xs"
+                          className="aspect-square text-[20px] rounded-lg border border-[var(--reader-border)] bg-[var(--reader-bg)] hover:bg-[var(--reader-hover)] hover:border-[color-mix(in_srgb,var(--reader-text)_22%,var(--reader-border))] flex flex-col items-center justify-center gap-0.5 transition-colors"
                           title={`Place ${STICKER_LABELS[emoji] || 'Sticker'} on page`}
                         >
-                          {emoji}
+                          <span className="leading-none">{emoji}</span>
+                          <span className="text-[9.5px] text-[var(--reader-muted)] leading-none">{STICKER_LABELS[emoji]}</span>
                         </button>
                       ))}
                     </div>
 
                     {/* Optional Note Field when placing sticker */}
-                    <div className="pt-1">
-                      <input
-                        type="text"
-                        value={stickerNoteInput}
-                        onChange={(e) => setStickerNoteInput(e.target.value)}
-                        placeholder="Attach note with next sticker (optional)..."
-                        className="w-full px-3 py-2 rounded-xl border border-[var(--reader-border)] bg-black/5 dark:bg-white/10 text-xs text-[var(--reader-text)] placeholder:text-[var(--reader-muted)] focus:outline-none focus:ring-1 focus:ring-[var(--accent-main)]"
-                      />
-                    </div>
+                    <input
+                      type="text"
+                      value={stickerNoteInput}
+                      onChange={(e) => setStickerNoteInput(e.target.value)}
+                      placeholder="Attach note with next sticker (optional)..."
+                      className="reader-input h-9 px-3"
+                    />
                   </div>
 
-                  <div className="pt-2 space-y-2">
-                    <h4 className="text-xs font-extrabold uppercase tracking-wider text-[var(--reader-muted)]">
-                      Page Stickers ({currentStickers.length})
+                  <div className="h-px bg-[var(--reader-border)]" />
+
+                  <div className="space-y-2">
+                    <h4 className="reader-section-title flex items-center gap-1.5">
+                      <span>Page Stickers</span>
+                      <span className="tabular font-normal">{currentStickers.length}</span>
                     </h4>
                     {currentStickers.length === 0 ? (
-                      <p className="text-xs text-[var(--reader-muted)] italic">
+                      <p className="text-[12.5px] leading-relaxed text-[var(--reader-muted)]">
                         No stickers on this page yet. Click an emoji above to place one.
                       </p>
                     ) : (
                       currentStickers.map((st) => (
-                        <div
-                          key={st.id}
-                          className="p-3 rounded-xl bg-[var(--reader-surface)] border border-[var(--reader-border)] space-y-2 text-xs shadow-xs hover:border-[var(--accent-main)] transition-colors"
-                        >
+                        <div key={st.id} className="reader-card p-3 space-y-2">
                           <div className="flex items-center justify-between">
-                            <span className="font-semibold flex items-center gap-1.5 text-sm">
-                              <span>{st.emoji}</span>
-                              <span className="text-xs font-bold text-[var(--reader-text)]">
+                            <span className="flex items-center gap-2">
+                              <span className="text-[16px] leading-none">{st.emoji}</span>
+                              <span className="text-[12.5px] font-medium text-[var(--reader-text)]">
                                 {STICKER_LABELS[st.emoji] || 'Sticker'}
                               </span>
                             </span>
-                            <div className="flex items-center gap-1">
+                            <div className="flex items-center gap-0.5">
                               {editingStickerId !== st.id && (
                                 <button
                                   onClick={() => {
                                     setEditingStickerId(st.id);
                                     setEditingStickerNote(st.note || '');
                                   }}
-                                  className="px-2 py-0.5 text-[var(--reader-muted)] hover:text-[var(--accent-main)] transition-colors text-[11px] font-semibold rounded-md hover:bg-black/5 dark:hover:bg-white/10"
+                                  className="h-6 px-2 text-[11.5px] text-[var(--reader-muted)] hover:text-[var(--reader-text)] rounded hover:bg-[var(--reader-hover)] transition-colors"
                                   title="Edit note"
                                 >
                                   {st.note ? 'Edit Note' : '+ Note'}
@@ -1726,45 +1687,45 @@ export function PdfReader({ book }: PdfReaderProps) {
                               )}
                               <button
                                 onClick={() => handleDeleteSticker(st.id)}
-                                className="p-1 text-[var(--reader-muted)] hover:text-red-500 transition-colors"
+                                className="w-6 h-6 rounded flex items-center justify-center text-[var(--reader-muted)] hover:text-[var(--danger)] hover:bg-[var(--reader-hover)] transition-colors"
                                 title="Delete sticker"
                               >
-                                <Trash2 className="w-3.5 h-3.5" />
+                                <Trash2 className="w-3.5 h-3.5" strokeWidth={iconStroke} />
                               </button>
                             </div>
                           </div>
 
                           {/* Inline Edit Note Form */}
                           {editingStickerId === st.id ? (
-                            <div className="space-y-2 pt-1 border-t border-[var(--reader-border)]">
+                            <div className="space-y-2 pt-2 border-t border-[var(--reader-border)]">
                               <textarea
                                 rows={2}
                                 value={editingStickerNote}
                                 onChange={(e) => setEditingStickerNote(e.target.value)}
                                 placeholder="Write your note for this sticker..."
-                                className="w-full p-2 rounded-lg bg-black/5 dark:bg-white/10 text-xs text-[var(--reader-text)] border border-[var(--reader-border)] focus:outline-none focus:ring-1 focus:ring-[var(--accent-main)] resize-none"
+                                className="reader-input p-2.5 resize-none"
                                 autoFocus
                               />
-                              <div className="flex items-center justify-end gap-2">
+                              <div className="flex items-center justify-end gap-1.5">
                                 <button
                                   onClick={() => {
                                     setEditingStickerId(null);
                                     setEditingStickerNote('');
                                   }}
-                                  className="px-2 py-1 text-xs text-[var(--reader-muted)] hover:text-[var(--reader-text)]"
+                                  className="h-7 px-2.5 rounded-md text-[12px] text-[var(--reader-muted)] hover:text-[var(--reader-text)] hover:bg-[var(--reader-hover)]"
                                 >
                                   Cancel
                                 </button>
                                 <button
                                   onClick={() => handleUpdateStickerNote(st.id, editingStickerNote)}
-                                  className="px-2.5 py-1 rounded-lg bg-[var(--accent-main)] text-[var(--bg-main)] text-xs font-bold"
+                                  className="h-7 px-3 rounded-md bg-[var(--accent-main)] text-white text-[12px] font-medium hover:bg-[var(--accent-hover)]"
                                 >
                                   Save Note
                                 </button>
                               </div>
                             </div>
                           ) : st.note ? (
-                            <p className="text-xs text-[var(--reader-text)] opacity-90 p-2 rounded-lg bg-black/5 dark:bg-white/5 border border-[var(--reader-border)] font-sans">
+                            <p className="text-[12.5px] leading-relaxed text-[var(--reader-muted)]">
                               {st.note}
                             </p>
                           ) : null}
@@ -1777,33 +1738,46 @@ export function PdfReader({ book }: PdfReaderProps) {
 
               {/* SEARCH TAB */}
               {activeTab === 'search' && (
-                <div className="space-y-4 text-[var(--reader-text)]">
+                <div className="space-y-4 text-[var(--reader-text)] animate-fadeIn">
                   <form onSubmit={handleSearch} className="space-y-2">
-                    <input
-                      type="text"
-                      value={searchQuery}
-                      onChange={(e) => setSearchQuery(e.target.value)}
-                      placeholder="Search inside PDF..."
-                      className="w-full px-3 py-2.5 rounded-xl border border-[var(--reader-border)] bg-black/5 dark:bg-white/10 text-[var(--reader-text)] text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-[var(--accent-main)] placeholder:text-[var(--reader-muted)]"
-                    />
+                    <div className="relative">
+                      <Search className="w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2 text-[var(--reader-muted)] pointer-events-none" strokeWidth={iconStroke} />
+                      <input
+                        type="text"
+                        value={searchQuery}
+                        onChange={(e) => setSearchQuery(e.target.value)}
+                        placeholder="Search inside PDF..."
+                        className="reader-input h-9 pl-8 pr-3 !text-[13px]"
+                      />
+                    </div>
                     <button
                       type="submit"
                       disabled={isSearching}
-                      className="w-full py-2.5 rounded-xl bg-[var(--text-main)] text-[var(--bg-main)] text-xs font-bold hover:bg-[var(--accent-main)] transition-colors shadow-xs"
+                      className="w-full h-8 rounded-md bg-[var(--reader-text)] text-[var(--reader-bg)] text-[12.5px] font-medium hover:opacity-85 transition-opacity disabled:opacity-60 flex items-center justify-center gap-2"
                     >
+                      {isSearching && <span className="w-3 h-3 border-[1.5px] border-current border-t-transparent rounded-full animate-spin" />}
                       {isSearching ? 'Searching PDF...' : 'Search'}
                     </button>
                   </form>
 
-                  <div className="space-y-2">
+                  {searchResults.length > 0 && (
+                    <div className="reader-section-title flex items-center gap-1.5">
+                      <span>Results</span>
+                      <span className="tabular font-normal">{searchResults.length}</span>
+                    </div>
+                  )}
+
+                  <div className="-mx-1.5">
                     {searchResults.map((res, idx) => (
                       <div
                         key={idx}
                         onClick={() => setCurrentPage(res.pageNumber)}
-                        className="p-3 rounded-xl border border-[var(--reader-border)] bg-[var(--reader-surface)] hover:border-[var(--accent-main)] cursor-pointer text-xs space-y-1 text-[var(--reader-text)]"
+                        className={`px-2.5 py-2.5 rounded-md cursor-pointer space-y-1 transition-colors border-b border-[var(--reader-border)] last:border-b-0 ${
+                          currentPage === res.pageNumber ? 'bg-[var(--reader-active)]' : 'hover:bg-[var(--reader-hover)]'
+                        }`}
                       >
-                        <span className="font-bold font-mono text-[11px] text-[var(--accent-main)]">Page {res.pageNumber}</span>
-                        <p className="text-[var(--reader-text)] opacity-90 line-clamp-2">{res.snippet}</p>
+                        <span className="text-[11px] tabular text-[var(--accent-main)] font-medium">Page {res.pageNumber}</span>
+                        <p className="text-[12.5px] leading-relaxed text-[var(--reader-text)] opacity-85 line-clamp-2 font-reading">{res.snippet}</p>
                       </div>
                     ))}
                   </div>
@@ -1817,27 +1791,25 @@ export function PdfReader({ book }: PdfReaderProps) {
         <main
           ref={containerRef}
           onMouseUp={handleMouseUp}
-          className="flex-1 h-full min-h-0 overflow-auto p-4 sm:p-8 flex justify-center items-start bg-[var(--bg-main)] relative"
+          className="flex-1 h-full min-h-0 overflow-auto p-4 sm:p-10 flex justify-center items-start bg-[var(--reader-canvas)] relative transition-colors duration-300"
         >
           {isDocLoading || !pdfDoc ? (
-            <div className="relative w-full max-w-2xl h-[78vh] bg-white dark:bg-stone-900 border border-[var(--reader-border)] rounded-sm shadow-2xl p-10 flex flex-col justify-between overflow-hidden animate-fadeIn">
+            <div className="relative w-full max-w-2xl aspect-[3/4] max-h-[80vh] bg-white border border-black/5 rounded-[2px] shadow-[var(--shadow-page)] px-[8%] py-[9%] flex flex-col justify-between overflow-hidden animate-fadeIn">
               <div className="absolute inset-0 skeleton-shimmer pointer-events-none" />
               <div className="space-y-4">
-                <div className="h-6 w-1/3 bg-black/5 dark:bg-white/10 rounded-md animate-pulse" />
-                <div className="h-4 w-full bg-black/5 dark:bg-white/10 rounded-md animate-pulse" />
-                <div className="h-4 w-5/6 bg-black/5 dark:bg-white/10 rounded-md animate-pulse" />
-                <div className="h-4 w-4/5 bg-black/5 dark:bg-white/10 rounded-md animate-pulse" />
-                <div className="h-4 w-full bg-black/5 dark:bg-white/10 rounded-md animate-pulse" />
+                <div className="h-px w-full bg-[#ece6dd]" />
+                <div className="h-2.5 w-20 bg-[#efe9e0] rounded-full animate-pulse" />
+                <div className="h-6 w-2/3 bg-[#ebe4da] rounded animate-pulse" />
+                <div className="pt-4 space-y-2.5">
+                  <div className="h-2.5 w-full bg-[#f1ece4] rounded-full animate-pulse" />
+                  <div className="h-2.5 w-11/12 bg-[#f1ece4] rounded-full animate-pulse" />
+                  <div className="h-2.5 w-full bg-[#f1ece4] rounded-full animate-pulse" />
+                  <div className="h-2.5 w-3/4 bg-[#f1ece4] rounded-full animate-pulse" />
+                </div>
               </div>
-              <div className="space-y-3 my-auto py-6">
-                <div className="h-4 w-11/12 bg-black/5 dark:bg-white/10 rounded-md animate-pulse" />
-                <div className="h-4 w-full bg-black/5 dark:bg-white/10 rounded-md animate-pulse" />
-                <div className="h-4 w-3/4 bg-black/5 dark:bg-white/10 rounded-md animate-pulse" />
-                <div className="h-4 w-5/6 bg-black/5 dark:bg-white/10 rounded-md animate-pulse" />
-              </div>
-              <div className="flex items-center justify-center gap-3 pt-4 border-t border-[var(--reader-border)]">
-                <div className="w-5 h-5 border-2 border-[var(--accent-main)] border-t-transparent rounded-full animate-spin shrink-0" />
-                <span className="font-serif-editorial text-sm font-semibold text-[var(--reader-text)]">
+              <div className="flex items-center justify-center gap-2.5">
+                <div className="w-3.5 h-3.5 border-[1.5px] border-[var(--accent-main)] border-t-transparent rounded-full animate-spin shrink-0" />
+                <span className="font-reading italic text-[14px] text-[#6B665D]">
                   Loading document pages...
                 </span>
               </div>
@@ -1845,11 +1817,13 @@ export function PdfReader({ book }: PdfReaderProps) {
           ) : (
             <div
               ref={pageContainerRef}
-              className="pdf-page-container relative bg-white dark:bg-stone-900 border border-[var(--reader-border)] rounded-sm shadow-2xl overflow-visible"
+              className="pdf-page-container relative bg-white rounded-[2px] overflow-visible"
             >
               {/* Top Page-Turn Loading Progress Bar */}
               {isPageRendering && (
-                <div className="absolute top-0 left-0 right-0 h-1 bg-[var(--accent-main)] animate-pulse z-30 rounded-t-sm" />
+                <div className="absolute top-0 left-0 right-0 h-[2px] overflow-hidden z-30 pointer-events-none">
+                  <div className="h-full w-1/3 bg-[var(--accent-main)] animate-progress-sweep" />
+                </div>
               )}
 
               {/* Canvas */}
@@ -1878,7 +1852,7 @@ export function PdfReader({ book }: PdfReaderProps) {
                       transform: `translate(-50%, -50%) scale(${st.scale}) rotate(${st.rotation}deg)`,
                       touchAction: 'none',
                     }}
-                    className="text-xl sm:text-2xl cursor-grab active:cursor-grabbing hover:scale-125 transition-transform z-20 filter drop-shadow-md select-none group"
+                    className="text-xl sm:text-2xl cursor-grab active:cursor-grabbing hover:scale-110 transition-[scale] duration-150 z-20 drop-shadow-[0_2px_3px_rgba(0,0,0,0.18)] select-none group"
                     title={st.note ? `${STICKER_LABELS[st.emoji] || 'Sticker'}: ${st.note}` : `Drag to reposition (${STICKER_LABELS[st.emoji] || 'Sticker'})`}
                   >
                     <span>{st.emoji}</span>
@@ -1892,7 +1866,7 @@ export function PdfReader({ book }: PdfReaderProps) {
                             : isNearRight
                             ? 'right-0 translate-x-0'
                             : 'left-1/2 -translate-x-1/2'
-                        } hidden group-hover:block bg-stone-900/95 text-white text-[11px] font-sans font-medium px-3 py-1.5 rounded-lg shadow-2xl z-40 pointer-events-none border border-stone-700 animate-fadeIn max-w-[220px] sm:max-w-xs break-words leading-tight`}
+                        } hidden group-hover:block popover-dark text-[11.5px] font-sans font-normal px-3 py-2 z-40 pointer-events-none animate-fadeIn w-max max-w-[220px] sm:max-w-xs break-words leading-snug`}
                       >
                         {st.note}
                       </div>
@@ -1904,10 +1878,10 @@ export function PdfReader({ book }: PdfReaderProps) {
                         e.stopPropagation();
                         handleDeleteSticker(st.id);
                       }}
-                      className="absolute -top-1.5 -right-1.5 w-4 h-4 bg-red-500 text-white rounded-full text-[10px] hidden group-hover:flex items-center justify-center shadow-md hover:bg-red-600 transition-colors"
+                      className="absolute -top-1.5 -right-1.5 w-4 h-4 bg-[#1F1D1A] text-white rounded-full hidden group-hover:flex items-center justify-center shadow-md ring-1 ring-white/70 hover:bg-[var(--danger)] transition-colors"
                       title="Remove sticker"
                     >
-                      ✕
+                      <X className="w-2.5 h-2.5" strokeWidth={2.5} />
                     </button>
                   </div>
                 );
@@ -1915,18 +1889,16 @@ export function PdfReader({ book }: PdfReaderProps) {
 
               {/* Bookmark Badge */}
               {isPageBookmarked && (
-                <div className="absolute top-0 right-6 w-8 h-10 bg-amber-500 text-white flex items-center justify-center rounded-b-md shadow-md z-20">
-                  <Bookmark className="w-5 h-5 fill-white" />
-                </div>
+                <div className="absolute -top-px right-8 w-6 h-9 bg-[var(--accent-main)] z-20 shadow-[0_2px_4px_rgba(0,0,0,0.15)] [clip-path:polygon(0_0,100%_0,100%_100%,50%_78%,0_100%)] animate-fadeIn" />
               )}
             </div>
           )}
 
           {/* Cover / Scanned Image Page Notice */}
           {!hasTextContent && (
-            <div className="absolute bottom-5 left-1/2 -translate-x-1/2 bg-stone-900/90 text-white text-xs px-4 py-2 rounded-full shadow-2xl border border-stone-700 flex items-center gap-2 z-30 animate-fadeIn pointer-events-none">
-              <span className="w-2 h-2 rounded-full bg-amber-400 animate-pulse shrink-0" />
-              <span className="font-medium">Cover / image page (no selectable text) — press Next (→) to start reading and highlighting</span>
+            <div className="absolute bottom-5 left-1/2 -translate-x-1/2 popover-dark !rounded-full text-[12px] px-4 py-2 flex items-center gap-2.5 z-30 animate-fadeIn pointer-events-none max-w-[92%]">
+              <span className="w-1.5 h-1.5 rounded-full bg-[#D9926F] shrink-0" />
+              <span className="text-white/85">Cover / image page (no selectable text) — press Next (→) to start reading and highlighting</span>
             </div>
           )}
 
@@ -1937,47 +1909,51 @@ export function PdfReader({ book }: PdfReaderProps) {
               onMouseDown={(e) => e.stopPropagation()}
               onMouseUp={(e) => e.stopPropagation()}
               onClick={(e) => e.stopPropagation()}
-              className="absolute -translate-x-1/2 -translate-y-full mb-2 bg-stone-900 text-white rounded-xl shadow-2xl p-2 z-40 space-y-2 animate-fadeIn border border-stone-700"
+              className="absolute -translate-x-1/2 -translate-y-full mb-2 popover-dark p-1.5 z-40 space-y-1.5 animate-popover origin-bottom"
             >
-              <div className="flex items-center gap-1.5">
-                {HIGHLIGHT_COLORS.map((c) => (
-                  <button
-                    key={c.name}
-                    onClick={() => handleSaveHighlight(c.value)}
-                    className={`w-6 h-6 rounded-full ${c.class} hover:scale-110 transition-transform shadow-xs`}
-                    title={`Highlight ${c.name}`}
-                  />
-                ))}
+              <div className="flex items-center gap-1">
+                <div className="flex items-center gap-1 px-1">
+                  {HIGHLIGHT_COLORS.map((c) => (
+                    <button
+                      key={c.name}
+                      onClick={() => handleSaveHighlight(c.value)}
+                      style={{ backgroundColor: c.value }}
+                      className="w-5 h-5 rounded-full ring-1 ring-black/20 hover:ring-2 hover:ring-white/80 hover:ring-offset-1 hover:ring-offset-[#1F1D1A] transition-shadow"
+                      title={`Highlight ${c.name}`}
+                    />
+                  ))}
+                </div>
 
-                <span className="w-px h-4 bg-stone-700 mx-1" />
+                <span className="w-px h-4 bg-white/15 mx-1" />
 
                 <button
                   onClick={() => setShowNoteField(!showNoteField)}
-                  className="px-2.5 py-1 text-xs font-semibold bg-stone-800 hover:bg-stone-700 rounded-lg text-amber-300"
+                  data-active={showNoteField}
+                  className="h-7 px-2.5 text-[12px] font-medium rounded-md text-white/85 hover:bg-white/10 hover:text-white data-[active=true]:bg-white/10 transition-colors"
                 >
                   Note
                 </button>
 
-                <button onClick={() => setSelection(null)} className="p-1 text-stone-400 hover:text-white">
-                  <X className="w-3.5 h-3.5" />
+                <button onClick={() => setSelection(null)} className="w-7 h-7 rounded-md flex items-center justify-center text-white/50 hover:text-white hover:bg-white/10 transition-colors">
+                  <X className="w-3.5 h-3.5" strokeWidth={2} />
                 </button>
               </div>
 
               {showNoteField && (
-                <div className="pt-2 border-t border-stone-800 space-y-2">
+                <div className="pt-1.5 border-t border-white/10 space-y-1.5 w-64">
                   <textarea
                     rows={2}
                     value={noteInput}
                     onChange={(e) => setNoteInput(e.target.value)}
                     placeholder="Attach your note..."
-                    className="w-full p-2 rounded-lg bg-stone-800 text-white text-xs border border-stone-700 focus:outline-none"
+                    className="w-full p-2 rounded-md bg-white/[0.06] text-white text-[12.5px] leading-relaxed border border-white/10 placeholder:text-white/35 focus:outline-none focus:border-white/30 resize-none"
                     autoFocus
                   />
                   <button
                     onClick={() => handleSaveHighlight('#fef08a')}
-                    className="w-full py-1 rounded-lg bg-amber-500 text-stone-950 font-bold text-xs"
+                    className="w-full h-7 rounded-md bg-[#F4F1EA] text-[#1F1D1A] font-medium text-[12px] hover:bg-white transition-colors"
                   >
-                    Save Highlight & Note
+                    Save Highlight &amp; Note
                   </button>
                 </div>
               )}
@@ -1988,39 +1964,42 @@ export function PdfReader({ book }: PdfReaderProps) {
 
       {/* Keyboard Shortcuts Modal */}
       {helpOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs">
-          <div className="bg-[var(--bg-surface)] p-6 rounded-2xl border border-[var(--border-main)] max-w-md w-full space-y-4 shadow-2xl">
-            <div className="flex items-center justify-between border-b border-[var(--border-main)] pb-3">
-              <h3 className="font-serif-editorial text-xl font-bold">Keyboard Shortcuts</h3>
-              <button onClick={() => setHelpOpen(false)} className="text-[var(--text-muted)] hover:text-[var(--text-main)]">
-                <X className="w-5 h-5" />
+        <div className="dialog-backdrop">
+          <div className="dialog max-w-sm p-6 text-[var(--text-main)]">
+            <div className="flex items-start justify-between mb-5">
+              <div>
+                <div className="eyebrow mb-1.5">Reader</div>
+                <h3 className="font-serif-editorial text-[26px] leading-none">Keyboard Shortcuts</h3>
+              </div>
+              <button onClick={() => setHelpOpen(false)} className="icon-btn -mr-1.5 -mt-1" aria-label="Close">
+                <X className="w-4 h-4" strokeWidth={iconStroke} />
               </button>
             </div>
 
-            <div className="space-y-2 text-xs text-[var(--text-main)]">
-              <div className="flex items-center justify-between py-1.5 border-b border-[var(--border-main)]">
-                <span className="font-semibold text-[var(--text-main)]">Next Page</span>
-                <div className="flex items-center gap-1">
-                  <kbd className="px-2 py-0.5 rounded-md bg-stone-100 dark:bg-stone-800 text-stone-900 dark:text-stone-100 font-mono text-[11px] font-bold border border-stone-300 dark:border-stone-700 shadow-xs">→</kbd>
-                  <span className="text-[var(--text-muted)] text-[11px]">or</span>
-                  <kbd className="px-2.5 py-0.5 rounded-md bg-stone-100 dark:bg-stone-800 text-stone-900 dark:text-stone-100 font-mono text-[11px] font-bold border border-stone-300 dark:border-stone-700 shadow-xs">Space</kbd>
+            <div className="text-[13px] divide-y divide-[var(--border-main)] border-y border-[var(--border-main)]">
+              <div className="flex items-center justify-between py-2.5">
+                <span>Next Page</span>
+                <div className="flex items-center gap-1.5">
+                  <kbd className="kbd">→</kbd>
+                  <span className="text-[var(--text-subtle)] text-[11px]">or</span>
+                  <kbd className="kbd">Space</kbd>
                 </div>
               </div>
-              <div className="flex items-center justify-between py-1.5 border-b border-[var(--border-main)]">
-                <span className="font-semibold text-[var(--text-main)]">Previous Page</span>
-                <kbd className="px-2 py-0.5 rounded-md bg-stone-100 dark:bg-stone-800 text-stone-900 dark:text-stone-100 font-mono text-[11px] font-bold border border-stone-300 dark:border-stone-700 shadow-xs">←</kbd>
+              <div className="flex items-center justify-between py-2.5">
+                <span>Previous Page</span>
+                <kbd className="kbd">←</kbd>
               </div>
-              <div className="flex items-center justify-between py-1.5 border-b border-[var(--border-main)]">
-                <span className="font-semibold text-[var(--text-main)]">Bookmark Page</span>
-                <kbd className="px-2 py-0.5 rounded-md bg-stone-100 dark:bg-stone-800 text-stone-900 dark:text-stone-100 font-mono text-[11px] font-bold border border-stone-300 dark:border-stone-700 shadow-xs">B</kbd>
+              <div className="flex items-center justify-between py-2.5">
+                <span>Bookmark Page</span>
+                <kbd className="kbd">B</kbd>
               </div>
-              <div className="flex items-center justify-between py-1.5 border-b border-[var(--border-main)]">
-                <span className="font-semibold text-[var(--text-main)]">Toggle Sidebar</span>
-                <kbd className="px-2 py-0.5 rounded-md bg-stone-100 dark:bg-stone-800 text-stone-900 dark:text-stone-100 font-mono text-[11px] font-bold border border-stone-300 dark:border-stone-700 shadow-xs">S</kbd>
+              <div className="flex items-center justify-between py-2.5">
+                <span>Toggle Sidebar</span>
+                <kbd className="kbd">S</kbd>
               </div>
-              <div className="flex items-center justify-between py-1.5">
-                <span className="font-semibold text-[var(--text-main)]">Close Overlay / Popover</span>
-                <kbd className="px-2 py-0.5 rounded-md bg-stone-100 dark:bg-stone-800 text-stone-900 dark:text-stone-100 font-mono text-[11px] font-bold border border-stone-300 dark:border-stone-700 shadow-xs">Esc</kbd>
+              <div className="flex items-center justify-between py-2.5">
+                <span>Close Overlay / Popover</span>
+                <kbd className="kbd">Esc</kbd>
               </div>
             </div>
           </div>
@@ -2029,18 +2008,18 @@ export function PdfReader({ book }: PdfReaderProps) {
 
       {/* Toast Notification */}
       {toast && (
-        <div className="fixed bottom-6 right-6 z-50 animate-in fade-in slide-in-from-bottom-3 duration-200 pointer-events-none">
+        <div className="fixed bottom-6 right-6 z-50 animate-toast pointer-events-none">
           <div
-            className={`px-4 py-2.5 rounded-xl shadow-xl text-xs font-semibold flex items-center gap-2 border ${
+            className={`h-10 px-4 rounded-lg text-[12.5px] font-medium flex items-center gap-2.5 shadow-[var(--shadow-popover)] border ${
               toast.type === 'error'
-                ? 'bg-rose-500/95 text-white border-rose-600 shadow-rose-500/20'
-                : 'bg-stone-900/95 text-stone-100 dark:bg-stone-100 dark:text-stone-900 border-stone-700/50 shadow-black/20'
+                ? 'bg-[var(--danger)] text-white border-transparent'
+                : 'bg-[#1F1D1A] text-[#F1EEE7] border-white/10'
             }`}
           >
             {toast.type === 'error' ? (
-              <span className="w-2 h-2 rounded-full bg-white animate-pulse" />
+              <span className="w-1.5 h-1.5 rounded-full bg-white" />
             ) : (
-              <span className="w-2 h-2 rounded-full bg-emerald-400" />
+              <Check className="w-3.5 h-3.5 text-[#9FBF94]" strokeWidth={2.5} />
             )}
             {toast.message}
           </div>
