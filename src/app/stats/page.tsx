@@ -113,7 +113,7 @@ export default function StatisticsPage() {
                 <dd className="font-serif-editorial text-[52px] leading-none tracking-[-0.03em] tabular text-[var(--text-main)]">
                   {stats.totalPagesRead}
                 </dd>
-                <dd className="text-[12.5px] text-[var(--text-muted)]">rendered &amp; read</dd>
+                <dd className="text-[12.5px] text-[var(--text-muted)]">across your library</dd>
               </div>
 
               <div className="p-6 sm:p-7 bg-[var(--bg-surface)] space-y-3">

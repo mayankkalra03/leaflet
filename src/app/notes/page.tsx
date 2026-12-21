@@ -10,6 +10,7 @@ import {
   ArrowRight,
   Trash2,
   Highlighter,
+  X,
 } from 'lucide-react';
 
 interface NoteItem {
@@ -32,6 +33,8 @@ export default function NotesWorkspacePage() {
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState('');
   const [selectedBookFilter, setSelectedBookFilter] = useState('');
+  const [deletingNoteId, setDeletingNoteId] = useState<string | null>(null);
+  const [isDeleting, setIsDeleting] = useState(false);
 
   const fetchNotes = async () => {
     try {
@@ -52,13 +55,17 @@ export default function NotesWorkspacePage() {
     fetchNotes();
   }, [search, selectedBookFilter]);
 
-  const handleDelete = async (id: string) => {
-    if (!confirm('Are you sure you want to delete this note?')) return;
+  const handleDelete = async () => {
+    if (!deletingNoteId) return;
     try {
-      await fetch(`/api/annotations?id=${id}`, { method: 'DELETE' });
+      setIsDeleting(true);
+      await fetch(`/api/annotations?id=${deletingNoteId}`, { method: 'DELETE' });
+      setDeletingNoteId(null);
       fetchNotes();
     } catch (err) {
       console.error(err);
+    } finally {
+      setIsDeleting(false);
     }
   };
 
@@ -252,7 +259,7 @@ export default function NotesWorkspacePage() {
                   </Link>
 
                   <button
-                    onClick={() => handleDelete(note.id)}
+                    onClick={() => setDeletingNoteId(note.id)}
                     className="opacity-0 group-hover:opacity-100 focus:opacity-100 w-7 h-7 rounded-md flex items-center justify-center text-[var(--text-subtle)] hover:text-[var(--danger)] hover:bg-[var(--danger-light)] transition-all cursor-pointer"
                     title="Delete Note"
                     aria-label="Delete Note"
@@ -265,6 +272,48 @@ export default function NotesWorkspacePage() {
           </div>
         )}
       </main>
+      {/* Delete Note Confirmation Modal */}
+      {deletingNoteId && (
+        <div className="dialog-backdrop" onClick={() => !isDeleting && setDeletingNoteId(null)}>
+          <div className="dialog max-w-sm p-6 space-y-5" onClick={(e) => e.stopPropagation()}>
+            <div className="flex items-start justify-between">
+              <div>
+                <div className="eyebrow mb-1 text-[var(--danger)]">Remove Entry</div>
+                <h3 className="font-serif-editorial text-[26px] leading-none">Delete this note?</h3>
+              </div>
+              <button
+                onClick={() => setDeletingNoteId(null)}
+                disabled={isDeleting}
+                className="icon-btn -mr-1.5 -mt-1"
+                aria-label="Close"
+              >
+                <X className="w-4 h-4" strokeWidth={1.75} />
+              </button>
+            </div>
+
+            <p className="text-[13.5px] leading-relaxed text-[var(--text-muted)]">
+              This highlight and any attached note will be permanently removed from your commonplace book.
+            </p>
+
+            <div className="flex justify-end gap-2 pt-2 border-t border-[var(--border-subtle)]">
+              <button
+                onClick={() => setDeletingNoteId(null)}
+                disabled={isDeleting}
+                className="btn btn-ghost btn-sm"
+              >
+                Cancel
+              </button>
+              <button
+                onClick={handleDelete}
+                disabled={isDeleting}
+                className="btn btn-danger btn-sm"
+              >
+                {isDeleting ? 'Deleting...' : 'Delete Note'}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

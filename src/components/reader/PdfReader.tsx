@@ -161,7 +161,6 @@ export function PdfReader({ book }: PdfReaderProps) {
   const pageContainerRef = useRef<HTMLDivElement | null>(null);
   const currentRenderTaskRef = useRef<any>(null);
   const currentTextLayerTaskRef = useRef<any>(null);
-  const [hasTextContent, setHasTextContent] = useState(true);
   const [textLayerReadyKey, setTextLayerReadyKey] = useState(0);
 
   const [isDocLoading, setIsDocLoading] = useState(true);
@@ -535,7 +534,6 @@ export function PdfReader({ book }: PdfReaderProps) {
 
           const textContent = await page.getTextContent();
           const hasText = textContent.items && textContent.items.length > 0;
-          setHasTextContent(hasText);
 
           if (hasText) {
             const textTask = pdfjsLib.renderTextLayer({
@@ -895,7 +893,7 @@ export function PdfReader({ book }: PdfReaderProps) {
       }
       span.innerHTML = html;
     }
-  }, [annotations, currentPage, hasTextContent, textLayerReadyKey]);
+  }, [annotations, currentPage, textLayerReadyKey]);
 
   // Handle Text Selection in PDF Canvas
   const handleMouseUp = () => {
@@ -1468,7 +1466,7 @@ export function PdfReader({ book }: PdfReaderProps) {
 
                     {bookmarks.length === 0 ? (
                       <p className="text-[12.5px] leading-relaxed text-[var(--reader-muted)]">
-                        No pages bookmarked yet. Click the bookmark icon in toolbar or press <kbd className="kbd !h-[18px] !min-w-[18px] !text-[10px] !bg-[var(--reader-surface)] !border-[var(--reader-border)] !text-[var(--reader-text)]">B</kbd>.
+                        No pages bookmarked yet. Click the bookmark icon in the toolbar or press <kbd className="kbd !h-[18px] !min-w-[18px] !text-[10px] !bg-[var(--reader-surface)] !border-[var(--reader-border)] !text-[var(--reader-text)]">B</kbd>.
                       </p>
                     ) : (
                       <div className="flex flex-wrap gap-1.5">
@@ -1894,14 +1892,6 @@ export function PdfReader({ book }: PdfReaderProps) {
             </div>
           )}
 
-          {/* Cover / Scanned Image Page Notice */}
-          {!hasTextContent && (
-            <div className="absolute bottom-5 left-1/2 -translate-x-1/2 popover-dark !rounded-full text-[12px] px-4 py-2 flex items-center gap-2.5 z-30 animate-fadeIn pointer-events-none max-w-[92%]">
-              <span className="w-1.5 h-1.5 rounded-full bg-[#D9926F] shrink-0" />
-              <span className="text-white/85">Cover / image page (no selectable text) — press Next (→) to start reading and highlighting</span>
-            </div>
-          )}
-
           {/* Contextual Text Highlight Popover */}
           {selection && (
             <div
@@ -1992,6 +1982,10 @@ export function PdfReader({ book }: PdfReaderProps) {
               <div className="flex items-center justify-between py-2.5">
                 <span>Bookmark Page</span>
                 <kbd className="kbd">B</kbd>
+              </div>
+              <div className="flex items-center justify-between py-2.5">
+                <span>Fit Width / Page</span>
+                <kbd className="kbd">F</kbd>
               </div>
               <div className="flex items-center justify-between py-2.5">
                 <span>Toggle Sidebar</span>

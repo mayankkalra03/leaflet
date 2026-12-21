@@ -13,7 +13,6 @@ import {
   ArrowRight,
   LayoutGrid,
   List,
-  BookOpen,
   Book,
   X,
 } from 'lucide-react';
@@ -136,6 +135,8 @@ export default function DashboardPage() {
   const [viewMode, setViewMode] = useState<'grid' | 'list'>('grid');
   const [isUploadOpen, setIsUploadOpen] = useState(false);
   const [editingBook, setEditingBook] = useState<{ id: string; title: string; author: string } | null>(null);
+  const [deletingBook, setDeletingBook] = useState<{ id: string; title: string } | null>(null);
+  const [isDeleting, setIsDeleting] = useState(false);
 
   const fetchUserAndBooks = async () => {
     try {
@@ -188,13 +189,17 @@ export default function DashboardPage() {
     }
   };
 
-  const handleDeleteBook = async (id: string) => {
-    if (!confirm('Are you sure you want to delete this book from your library?')) return;
+  const handleDeleteBook = async () => {
+    if (!deletingBook) return;
     try {
-      await fetch(`/api/books/${id}`, { method: 'DELETE' });
+      setIsDeleting(true);
+      await fetch(`/api/books/${deletingBook.id}`, { method: 'DELETE' });
+      setDeletingBook(null);
       fetchUserAndBooks();
     } catch (err) {
       console.error(err);
+    } finally {
+      setIsDeleting(false);
     }
   };
 
@@ -251,11 +256,6 @@ export default function DashboardPage() {
           </div>
 
           <div className="flex items-center gap-2.5 shrink-0">
-            <button onClick={handleLaunchDemo} className="btn btn-secondary">
-              <BookOpen className="w-4 h-4 text-[var(--accent-main)]" strokeWidth={1.75} />
-              <span>Try Demo Book</span>
-            </button>
-
             <button onClick={() => setIsUploadOpen(true)} className="btn btn-primary">
               <Plus className="w-4 h-4" strokeWidth={1.75} />
               <span>Upload PDF</span>
@@ -531,7 +531,7 @@ export default function DashboardPage() {
                           <Edit2 className="w-3.5 h-3.5" strokeWidth={1.75} />
                         </button>
                         <button
-                          onClick={() => handleDeleteBook(book.id)}
+                          onClick={() => setDeletingBook({ id: book.id, title: book.title })}
                           className="w-7 h-7 rounded-md flex items-center justify-center text-[var(--text-subtle)] hover:text-[var(--danger)] hover:bg-[var(--danger-light)] transition-colors cursor-pointer"
                           title="Delete book"
                         >
@@ -618,7 +618,7 @@ export default function DashboardPage() {
                         <Edit2 className="w-3.5 h-3.5" strokeWidth={1.75} />
                       </button>
                       <button
-                        onClick={() => handleDeleteBook(book.id)}
+                        onClick={() => setDeletingBook({ id: book.id, title: book.title })}
                         className="icon-btn hover:!text-[var(--danger)] hover:!bg-[var(--danger-light)]"
                         title="Delete book"
                       >
@@ -681,6 +681,48 @@ export default function DashboardPage() {
               </button>
               <button onClick={handleUpdateBook} className="btn btn-primary btn-sm">
                 Save Changes
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+      {/* Delete Book Confirmation Modal */}
+      {deletingBook && (
+        <div className="dialog-backdrop" onClick={() => !isDeleting && setDeletingBook(null)}>
+          <div className="dialog max-w-sm p-6 space-y-5" onClick={(e) => e.stopPropagation()}>
+            <div className="flex items-start justify-between">
+              <div>
+                <div className="eyebrow mb-1 text-[var(--danger)]">Remove Book</div>
+                <h3 className="font-serif-editorial text-[26px] leading-none">Delete from library?</h3>
+              </div>
+              <button
+                onClick={() => setDeletingBook(null)}
+                disabled={isDeleting}
+                className="icon-btn -mr-1.5 -mt-1"
+                aria-label="Close"
+              >
+                <X className="w-4 h-4" strokeWidth={1.75} />
+              </button>
+            </div>
+
+            <p className="text-[13.5px] leading-relaxed text-[var(--text-muted)]">
+              <span className="font-medium text-[var(--text-main)]">{deletingBook.title}</span> and all of its highlights, notes, and bookmarks will be permanently removed.
+            </p>
+
+            <div className="flex justify-end gap-2 pt-2 border-t border-[var(--border-subtle)]">
+              <button
+                onClick={() => setDeletingBook(null)}
+                disabled={isDeleting}
+                className="btn btn-ghost btn-sm"
+              >
+                Cancel
+              </button>
+              <button
+                onClick={handleDeleteBook}
+                disabled={isDeleting}
+                className="btn btn-danger btn-sm"
+              >
+                {isDeleting ? 'Deleting...' : 'Delete Book'}
               </button>
             </div>
           </div>
