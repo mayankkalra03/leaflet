@@ -3,8 +3,8 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { LogOut } from 'lucide-react';
-import { useState, useEffect } from 'react';
 import { Wordmark } from '@/components/Brand';
+import { useAuthUser, clearCachedAuthUser } from '@/lib/useAuthUser';
 
 const NAV_LINKS = [
   { href: '/dashboard', label: 'Library' },
@@ -13,17 +13,11 @@ const NAV_LINKS = [
 ];
 
 export function Navbar() {
-  const [user, setUser] = useState<{ name: string; email: string } | null>(null);
+  const { user, loading } = useAuthUser();
   const pathname = usePathname();
 
-  useEffect(() => {
-    fetch('/api/auth/me')
-      .then((res) => (res.ok ? res.json() : { user: null }))
-      .then((data) => setUser(data.user))
-      .catch(() => setUser(null));
-  }, []);
-
   const handleLogout = async () => {
+    clearCachedAuthUser();
     await fetch('/api/auth/logout', { method: 'POST' });
     window.location.href = '/';
   };
@@ -59,8 +53,10 @@ export function Navbar() {
         </div>
 
         {/* Account */}
-        <div className="flex items-center gap-2 shrink-0">
-          {user ? (
+        <div className="flex items-center gap-2 shrink-0 min-h-9">
+          {loading ? (
+            <div className="w-24 h-8" aria-hidden="true" />
+          ) : user ? (
             <>
               <Link
                 href="/dashboard"

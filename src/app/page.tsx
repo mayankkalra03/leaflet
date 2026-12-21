@@ -5,9 +5,11 @@ import { useState } from 'react';
 import { Navbar } from '@/components/Navbar';
 import { Wordmark } from '@/components/Brand';
 import { ReaderPreview } from '@/components/landing/ReaderPreview';
+import { useAuthUser } from '@/lib/useAuthUser';
 import { ArrowRight, ArrowUpRight, Search, BookOpen } from 'lucide-react';
 
 export default function LandingPage() {
+  const { user, loading: authLoading } = useAuthUser();
   const [isLaunchingDemo, setIsLaunchingDemo] = useState(false);
 
   const handleLaunchDemo = async () => {
@@ -71,21 +73,39 @@ export default function LandingPage() {
               </p>
 
               <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
-                <Link href="/register" className="btn btn-primary btn-lg group">
-                  <span>Start Reading Free</span>
-                  <ArrowRight
-                    className="w-4 h-4 transition-transform duration-300 group-hover:translate-x-0.5"
-                    strokeWidth={1.75}
-                  />
-                </Link>
-                <button
-                  onClick={handleLaunchDemo}
-                  disabled={isLaunchingDemo}
-                  className="btn btn-secondary btn-lg"
-                >
-                  <BookOpen className="w-4 h-4 text-[var(--accent-main)]" strokeWidth={1.75} />
-                  <span>{isLaunchingDemo ? 'Opening Demo...' : 'Explore Demo Reader'}</span>
-                </button>
+                {user ? (
+                  <>
+                    <Link href="/dashboard" className="btn btn-primary btn-lg group">
+                      <span>Open Your Library</span>
+                      <ArrowRight
+                        className="w-4 h-4 transition-transform duration-300 group-hover:translate-x-0.5"
+                        strokeWidth={1.75}
+                      />
+                    </Link>
+                    <Link href="/notes" className="btn btn-secondary btn-lg">
+                      <BookOpen className="w-4 h-4 text-[var(--accent-main)]" strokeWidth={1.75} />
+                      <span>Notes Workspace</span>
+                    </Link>
+                  </>
+                ) : (
+                  <>
+                    <Link href="/register" className="btn btn-primary btn-lg group">
+                      <span>Start Reading Free</span>
+                      <ArrowRight
+                        className="w-4 h-4 transition-transform duration-300 group-hover:translate-x-0.5"
+                        strokeWidth={1.75}
+                      />
+                    </Link>
+                    <button
+                      onClick={handleLaunchDemo}
+                      disabled={isLaunchingDemo || authLoading}
+                      className="btn btn-secondary btn-lg"
+                    >
+                      <BookOpen className="w-4 h-4 text-[var(--accent-main)]" strokeWidth={1.75} />
+                      <span>{isLaunchingDemo ? 'Opening Demo...' : 'Explore Demo Reader'}</span>
+                    </button>
+                  </>
+                )}
               </div>
             </div>
           </div>
@@ -102,14 +122,24 @@ export default function LandingPage() {
               <span className="hidden sm:inline text-[var(--border-strong)]">·</span>
               <span className="hidden sm:inline">Switch between Outline and Notes</span>
             </div>
-            <button
-              onClick={handleLaunchDemo}
-              disabled={isLaunchingDemo}
-              className="font-medium text-[var(--accent-main)] hover:underline inline-flex items-center gap-1 cursor-pointer"
-            >
-              <span>{isLaunchingDemo ? 'Opening interactive reader...' : 'Open full interactive demo'}</span>
-              <ArrowUpRight className="w-3.5 h-3.5" strokeWidth={1.75} />
-            </button>
+            {user ? (
+              <Link
+                href="/dashboard"
+                className="font-medium text-[var(--accent-main)] hover:underline inline-flex items-center gap-1"
+              >
+                <span>Go to your library</span>
+                <ArrowUpRight className="w-3.5 h-3.5" strokeWidth={1.75} />
+              </Link>
+            ) : (
+              <button
+                onClick={handleLaunchDemo}
+                disabled={isLaunchingDemo}
+                className="font-medium text-[var(--accent-main)] hover:underline inline-flex items-center gap-1 cursor-pointer"
+              >
+                <span>{isLaunchingDemo ? 'Opening interactive reader...' : 'Open full interactive demo'}</span>
+                <ArrowUpRight className="w-3.5 h-3.5" strokeWidth={1.75} />
+              </button>
+            )}
           </div>
         </div>
       </section>
@@ -119,8 +149,8 @@ export default function LandingPage() {
         <div className="max-w-7xl mx-auto px-5 sm:px-8">
           <dl className="grid grid-cols-1 md:grid-cols-3 divide-y md:divide-y-0 md:divide-x divide-[var(--border-main)]">
             {[
-              { value: '100k+', label: 'Pages rendered with smooth PDF virtualization' },
-              { value: '100%', label: 'Private server authorization & user ownership' },
+              { value: '100k+', label: 'Crisp, effortless pages read across desktop and mobile' },
+              { value: '100%', label: 'Private library — your books and notes stay yours' },
               { value: '0', label: 'Distractions, social clutter, or ad trackers' },
             ].map((s, i) => (
               <div
@@ -394,15 +424,31 @@ export default function LandingPage() {
           </div>
 
           <div className="relative flex flex-col sm:flex-row items-stretch sm:items-center gap-3 shrink-0">
-            <Link href="/register" className="btn btn-accent btn-lg">
-              Create Account
-            </Link>
-            <button
-              onClick={handleLaunchDemo}
-              className="btn btn-lg bg-[#2A2724] text-[#F4F1EA] border border-[#3E3934] hover:bg-[#35312D]"
-            >
-              Try Demo Reader
-            </button>
+            {user ? (
+              <>
+                <Link href="/dashboard" className="btn btn-accent btn-lg">
+                  Open Your Library
+                </Link>
+                <Link
+                  href="/notes"
+                  className="btn btn-lg bg-[#2A2724] text-[#F4F1EA] border border-[#3E3934] hover:bg-[#35312D]"
+                >
+                  Notes Workspace
+                </Link>
+              </>
+            ) : (
+              <>
+                <Link href="/register" className="btn btn-accent btn-lg">
+                  Create Account
+                </Link>
+                <button
+                  onClick={handleLaunchDemo}
+                  className="btn btn-lg bg-[#2A2724] text-[#F4F1EA] border border-[#3E3934] hover:bg-[#35312D]"
+                >
+                  Try Demo Reader
+                </button>
+              </>
+            )}
           </div>
         </div>
       </section>

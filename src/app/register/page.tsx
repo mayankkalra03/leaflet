@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { ArrowRight, Lock, Mail, User, AlertCircle } from 'lucide-react';
 import { Wordmark } from '@/components/Brand';
+import { setCachedAuthUser, clearCachedAuthUser } from '@/lib/useAuthUser';
 
 export default function RegisterPage() {
   const router = useRouter();
@@ -31,6 +32,11 @@ export default function RegisterPage() {
         throw new Error(data.error || 'Registration failed');
       }
 
+      if (data.user) {
+        setCachedAuthUser(data.user);
+      } else {
+        clearCachedAuthUser();
+      }
       router.push('/dashboard');
     } catch (err: any) {
       setError(err.message);
