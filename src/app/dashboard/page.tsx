@@ -330,30 +330,30 @@ export default function DashboardPage() {
             />
           </div>
 
-          <div className="flex items-center gap-2 w-full sm:w-auto justify-between sm:justify-end">
+          <div className="flex items-center gap-2 w-full sm:w-auto sm:justify-end">
             {/* Favorites Toggle */}
             <button
               onClick={() => setFilterFavorite(!filterFavorite)}
-              className={`h-9 px-3 rounded-[8px] text-[12.5px] font-medium flex items-center gap-1.5 border transition-colors cursor-pointer ${
+              className={`h-9 px-3 rounded-[8px] text-[12.5px] font-medium flex items-center gap-1.5 border transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
                 filterFavorite
                   ? 'bg-[var(--accent-light)] text-[var(--accent-ink)] border-[var(--accent-main)]/35'
                   : 'bg-[var(--bg-surface)] text-[var(--text-muted)] border-[var(--border-main)] hover:border-[var(--border-strong)] hover:text-[var(--text-main)]'
               }`}
             >
               <Star
-                className={`w-3.5 h-3.5 ${
+                className={`w-3.5 h-3.5 shrink-0 ${
                   filterFavorite ? 'fill-[var(--accent-main)] text-[var(--accent-main)]' : ''
                 }`}
                 strokeWidth={1.75}
               />
-              <span>Favorites Only</span>
+              <span>Favorites<span className="hidden sm:inline"> Only</span></span>
             </button>
 
             {/* Sort Select */}
             <select
               value={sort}
               onChange={(e: any) => setSort(e.target.value)}
-              className="h-9 px-3 rounded-[8px] text-[12.5px] font-medium border border-[var(--border-main)] bg-[var(--bg-surface)] text-[var(--text-main)] hover:border-[var(--border-strong)] focus:outline-none focus:border-[var(--accent-main)] cursor-pointer"
+              className="h-9 min-w-0 flex-1 sm:flex-none px-2.5 sm:px-3 rounded-[8px] text-[12.5px] font-medium border border-[var(--border-main)] bg-[var(--bg-surface)] text-[var(--text-main)] hover:border-[var(--border-strong)] focus:outline-none focus:border-[var(--accent-main)] cursor-pointer"
             >
               <option value="recent">Recently Opened</option>
               <option value="title">Title (A-Z)</option>
@@ -361,7 +361,7 @@ export default function DashboardPage() {
             </select>
 
             {/* View Mode */}
-            <div className="segmented">
+            <div className="segmented shrink-0">
               <button
                 onClick={() => setViewMode('grid')}
                 data-active={viewMode === 'grid'}

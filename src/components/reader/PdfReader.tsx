@@ -112,7 +112,9 @@ export function PdfReader({ book }: PdfReaderProps) {
   const [readerTheme, setReaderTheme] = useState<'light' | 'sepia' | 'dark'>('light');
 
   // Sidebar & Modals
-  const [sidebarOpen, setSidebarOpen] = useState(true);
+  const [sidebarOpen, setSidebarOpen] = useState(() =>
+    typeof window !== 'undefined' ? window.innerWidth >= 768 : true
+  );
   const [activeTab, setActiveTab] = useState<'toc' | 'annotations' | 'search' | 'stickers'>('toc');
   const [helpOpen, setHelpOpen] = useState(false);
 
@@ -161,6 +163,7 @@ export function PdfReader({ book }: PdfReaderProps) {
   const pageContainerRef = useRef<HTMLDivElement | null>(null);
   const currentRenderTaskRef = useRef<any>(null);
   const currentTextLayerTaskRef = useRef<any>(null);
+  const touchStartRef = useRef<{ x: number; y: number } | null>(null);
   const [textLayerReadyKey, setTextLayerReadyKey] = useState(0);
 
   const [isDocLoading, setIsDocLoading] = useState(true);
@@ -1169,28 +1172,112 @@ export function PdfReader({ book }: PdfReaderProps) {
     setIsSearching(false);
   };
 
+  // Fit Width / Fit Page calculation (supports narrow mobile viewports)
+  const applyFitScale = useCallback(
+    async (mode: 'width' | 'page') => {
+      if (!pdfDoc || !containerRef.current) return;
+      try {
+        const page = await pdfDoc.getPage(currentPage);
+        const defaultViewport = page.getViewport({ scale: 1.0 });
+        const isMobile = window.innerWidth < 640;
+        const padX = isMobile ? 16 : 48;
+        const padY = isMobile ? 16 : 48;
+        const availableWidth = Math.max(containerRef.current.clientWidth - padX, 160);
+        const availableHeight = Math.max(containerRef.current.clientHeight - padY, 200);
+
+        if (mode === 'page') {
+          const pageScale = Math.min(
+            availableWidth / defaultViewport.width,
+            availableHeight / defaultViewport.height
+          );
+          setScale(Math.max(Math.min(pageScale, 2.0), 0.25));
+        } else {
+          const widthScale = availableWidth / defaultViewport.width;
+          setScale(Math.max(Math.min(widthScale, 2.5), 0.25));
+        }
+      } catch (err) {
+        console.warn('Fit scale error:', err);
+      }
+    },
+    [pdfDoc, currentPage]
+  );
+
+  // Auto-fit when PDF loads, on resize, or when desktop sidebar toggles
+  useEffect(() => {
+    if (!pdfDoc || fitMode === 'custom') return;
+    const rafId = requestAnimationFrame(() => {
+      applyFitScale(fitMode);
+    });
+    return () => cancelAnimationFrame(rafId);
+  }, [pdfDoc, fitMode, sidebarOpen, applyFitScale]);
+
+  useEffect(() => {
+    if (!pdfDoc || fitMode === 'custom') return;
+    let timer: ReturnType<typeof setTimeout>;
+    const handleResize = () => {
+      clearTimeout(timer);
+      timer = setTimeout(() => applyFitScale(fitMode), 120);
+    };
+    window.addEventListener('resize', handleResize);
+    return () => {
+      clearTimeout(timer);
+      window.removeEventListener('resize', handleResize);
+    };
+  }, [pdfDoc, fitMode, applyFitScale]);
+
   // Toggle Fit Width vs Fit Page
   const toggleFitWidth = useCallback(async () => {
-    if (!pdfDoc || !containerRef.current) return;
-    try {
-      const page = await pdfDoc.getPage(currentPage);
-      const defaultViewport = page.getViewport({ scale: 1.0 });
-      const availableWidth = containerRef.current.clientWidth - 48;
+    const nextMode = fitMode === 'width' ? 'page' : 'width';
+    setFitMode(nextMode);
+    await applyFitScale(nextMode);
+  }, [fitMode, applyFitScale]);
 
-      if (fitMode === 'width') {
-        setFitMode('page');
-        const availableHeight = containerRef.current.clientHeight - 48;
-        const pageScale = availableHeight / defaultViewport.height;
-        setScale(Math.max(Math.min(pageScale, 1.5), 0.5));
-      } else {
-        setFitMode('width');
-        const widthScale = availableWidth / defaultViewport.width;
-        setScale(Math.max(Math.min(widthScale, 2.5), 0.8));
-      }
-    } catch (err) {
-      console.warn('Toggle fit width error:', err);
+  // Navigate to page from sidebar (auto-closes drawer on mobile)
+  const navigateFromSidebar = (pageNumber: number) => {
+    setCurrentPage(pageNumber);
+    if (typeof window !== 'undefined' && window.innerWidth < 768) {
+      setSidebarOpen(false);
     }
-  }, [pdfDoc, currentPage, fitMode]);
+  };
+
+  // Cycle theme on compact mobile button
+  const cycleTheme = () => {
+    setReaderTheme((prev) => (prev === 'light' ? 'sepia' : prev === 'sepia' ? 'dark' : 'light'));
+  };
+
+  // Touch swipe left/right to turn pages on mobile
+  const handleTouchStart = (e: React.TouchEvent<HTMLElement>) => {
+    if (e.touches.length !== 1) {
+      touchStartRef.current = null;
+      return;
+    }
+    const t = e.touches[0];
+    touchStartRef.current = { x: t.clientX, y: t.clientY };
+  };
+
+  const handleTouchEnd = (e: React.TouchEvent<HTMLElement>) => {
+    const start = touchStartRef.current;
+    touchStartRef.current = null;
+    if (!start || e.changedTouches.length !== 1) return;
+    if (window.getSelection()?.toString().trim()) return;
+
+    const t = e.changedTouches[0];
+    const dx = t.clientX - start.x;
+    const dy = t.clientY - start.y;
+
+    if (Math.abs(dx) < 65 || Math.abs(dx) < Math.abs(dy) * 1.5) return;
+
+    const el = containerRef.current;
+    const canScrollX = el ? el.scrollWidth > el.clientWidth + 6 : false;
+
+    if (dx < 0) {
+      const atRightEdge = !canScrollX || (el ? el.scrollLeft + el.clientWidth >= el.scrollWidth - 8 : true);
+      if (atRightEdge) setCurrentPage((p) => Math.min(p + 1, numPages));
+    } else {
+      const atLeftEdge = !canScrollX || (el ? el.scrollLeft <= 8 : true);
+      if (atLeftEdge) setCurrentPage((p) => Math.max(p - 1, 1));
+    }
+  };
 
   // Keyboard Shortcuts Handler
   useEffect(() => {
@@ -1226,7 +1313,7 @@ export function PdfReader({ book }: PdfReaderProps) {
   const iconStroke = 1.75;
 
   return (
-    <div className={`h-screen max-h-screen w-screen overflow-hidden flex flex-col font-sans theme-${readerTheme} bg-[var(--reader-canvas)] transition-colors duration-300`}>
+    <div className={`h-dvh max-h-dvh w-screen overflow-hidden flex flex-col font-sans theme-${readerTheme} bg-[var(--reader-canvas)] transition-colors duration-300`}>
       {/* --- READER HEADER TOOLBAR --- */}
       <header className="relative h-12 shrink-0 border-b border-[var(--reader-border)] bg-[var(--reader-bg)] px-2 sm:px-3 flex items-center justify-between gap-2 z-30 text-[var(--reader-text)] transition-colors duration-300">
         {/* Left: Back & Title */}
@@ -1235,8 +1322,8 @@ export function PdfReader({ book }: PdfReaderProps) {
             <ArrowLeft className="w-4 h-4" strokeWidth={iconStroke} />
           </Link>
           <span className="tool-sep mx-1 hidden sm:block" />
-          <div className="min-w-0 leading-tight">
-            <span className="block font-serif-editorial text-[15px] sm:text-[17px] truncate max-w-[110px] sm:max-w-[220px] lg:max-w-sm text-[var(--reader-text)]">
+          <div className="min-w-0 flex-1 leading-tight">
+            <span className="block font-serif-editorial text-[15px] sm:text-[17px] truncate lg:max-w-sm text-[var(--reader-text)]">
               {book.title}
             </span>
             {book.author && (
@@ -1245,8 +1332,8 @@ export function PdfReader({ book }: PdfReaderProps) {
           </div>
         </div>
 
-        {/* Center: Page Controls, Zoom, Fit */}
-        <div className="flex items-center gap-0.5 sm:gap-1 shrink-0">
+        {/* Center: Page Controls, Zoom, Fit (Desktop & Tablet) */}
+        <div className="hidden md:flex items-center gap-1 shrink-0">
           <div className="tool-group">
             <button
               onClick={() => setCurrentPage((p) => Math.max(p - 1, 1))}
@@ -1282,40 +1369,71 @@ export function PdfReader({ book }: PdfReaderProps) {
             </button>
           </div>
 
-          <span className="tool-sep mx-1.5 hidden sm:block" />
+          <span className="tool-sep mx-1.5" />
 
           {/* Zoom Controls */}
-          <div className="hidden sm:flex tool-group">
-            <button onClick={() => setScale((s) => Math.max(s - 0.1, 0.5))} className="tool-btn" title="Zoom Out">
+          <div className="flex tool-group">
+            <button
+              onClick={() => {
+                setFitMode('custom');
+                setScale((s) => Math.max(s - 0.1, 0.25));
+              }}
+              className="tool-btn"
+              title="Zoom Out"
+            >
               <ZoomOut className="w-4 h-4" strokeWidth={iconStroke} />
             </button>
             <span className="w-11 text-center text-[12px] tabular text-[var(--reader-text)]">{Math.round(scale * 100)}%</span>
-            <button onClick={() => setScale((s) => Math.min(s + 0.1, 2.5))} className="tool-btn" title="Zoom In">
+            <button
+              onClick={() => {
+                setFitMode('custom');
+                setScale((s) => Math.min(s + 0.1, 2.5));
+              }}
+              className="tool-btn"
+              title="Zoom In"
+            >
               <ZoomIn className="w-4 h-4" strokeWidth={iconStroke} />
             </button>
           </div>
 
-          <span className="tool-sep mx-1.5 hidden sm:block" />
+          <span className="tool-sep mx-1.5" />
 
           {/* Fit Width / Fit Page Toggle */}
           <button
             onClick={toggleFitWidth}
             data-active={fitMode === 'width'}
             className="tool-btn px-2"
-            title={fitMode === 'width' ? 'Switch to Fit Page' : 'Switch to Fit Width / Full Width'}
+            title={fitMode === 'width' ? 'Switch to Fit Page' : 'Switch to Fit Width'}
           >
             <svg className="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round">
               <rect x="3" y="5" width="18" height="14" rx="2.5" />
               <path d="m8 12-2-2 2-2" transform="translate(0 2)" />
               <path d="m16 12 2-2-2-2" transform="translate(0 2)" />
             </svg>
-            <span className="hidden md:inline">{fitMode === 'width' ? 'Fit Page' : 'Fit Width'}</span>
+            <span className="hidden lg:inline">{fitMode === 'width' ? 'Fit Page' : 'Fit Width'}</span>
           </button>
         </div>
 
         {/* Right: Theme, Bookmark, Help, Sidebar */}
-        <div className="flex items-center justify-end gap-0.5 sm:gap-1 flex-1 min-w-0">
-          <div className="segmented !bg-[var(--reader-surface)] !border-[var(--reader-border)] shrink-0">
+        <div className="flex items-center justify-end gap-0.5 sm:gap-1 shrink-0 md:flex-1 min-w-0">
+          {/* Compact Theme Cycle Button (Mobile) */}
+          <button
+            onClick={cycleTheme}
+            className="sm:hidden tool-btn"
+            title={`Theme: ${readerTheme} (tap to switch)`}
+            aria-label="Switch reading theme"
+          >
+            {readerTheme === 'dark' ? (
+              <Moon className="w-4 h-4" strokeWidth={iconStroke} />
+            ) : readerTheme === 'sepia' ? (
+              <span className="font-reading text-[12px] font-medium px-1">Aa</span>
+            ) : (
+              <Sun className="w-4 h-4" strokeWidth={iconStroke} />
+            )}
+          </button>
+
+          {/* Full Theme Segmented Control (sm+) */}
+          <div className="hidden sm:flex segmented !bg-[var(--reader-surface)] !border-[var(--reader-border)] shrink-0">
             <button
               onClick={() => setReaderTheme('light')}
               data-active={readerTheme === 'light'}
@@ -1327,7 +1445,7 @@ export function PdfReader({ book }: PdfReaderProps) {
             <button
               onClick={() => setReaderTheme('sepia')}
               data-active={readerTheme === 'sepia'}
-              className="font-reading !text-[11.5px] !px-1.5 sm:!px-2 !text-[var(--reader-muted)] data-[active=true]:!text-[#3A3127] data-[active=true]:!bg-[#F5EDDC]"
+              className="font-reading !text-[11.5px] !px-2 !text-[var(--reader-muted)] data-[active=true]:!text-[#3A3127] data-[active=true]:!bg-[#F5EDDC]"
               title="Sepia Paper Theme"
             >
               Sepia
@@ -1353,7 +1471,7 @@ export function PdfReader({ book }: PdfReaderProps) {
             <Bookmark className={`w-4 h-4 ${isPageBookmarked ? 'fill-[var(--accent-main)]' : ''}`} strokeWidth={iconStroke} />
           </button>
 
-          <button onClick={() => setHelpOpen(true)} className="tool-btn hidden xs:inline-flex sm:inline-flex" title="Shortcuts Help">
+          <button onClick={() => setHelpOpen(true)} className="tool-btn hidden md:inline-flex" title="Shortcuts Help">
             <HelpCircle className="w-4 h-4" strokeWidth={iconStroke} />
           </button>
 
@@ -1380,7 +1498,13 @@ export function PdfReader({ book }: PdfReaderProps) {
       <div className="flex-1 flex min-h-0 overflow-hidden relative">
         {/* --- SIDEBAR --- */}
         {sidebarOpen && (
-          <aside className="animate-panel w-[300px] max-w-[86vw] shrink-0 h-full border-r border-[var(--reader-border)] bg-[var(--reader-bg)] text-[var(--reader-text)] flex flex-col z-20 min-h-0 max-md:absolute max-md:inset-y-0 max-md:left-0 max-md:shadow-[var(--shadow-lg)] transition-colors duration-300">
+          <>
+            <div
+              onClick={() => setSidebarOpen(false)}
+              className="md:hidden absolute inset-0 bg-black/35 z-10 animate-fadeIn"
+              aria-hidden="true"
+            />
+            <aside className="animate-panel w-[300px] max-w-[86vw] shrink-0 h-full border-r border-[var(--reader-border)] bg-[var(--reader-bg)] text-[var(--reader-text)] flex flex-col z-20 min-h-0 max-md:absolute max-md:inset-y-0 max-md:left-0 max-md:shadow-[var(--shadow-lg)] transition-colors duration-300">
             {/* Sidebar Tabs */}
             <div className="shrink-0 flex border-b border-[var(--reader-border)] px-1.5">
               <button onClick={() => setActiveTab('toc')} data-active={activeTab === 'toc'} className="reader-tab">
@@ -1422,7 +1546,7 @@ export function PdfReader({ book }: PdfReaderProps) {
                         return (
                           <button
                             key={idx}
-                            onClick={() => setCurrentPage(item.pageNumber)}
+                            onClick={() => navigateFromSidebar(item.pageNumber)}
                             className={`relative w-full text-left pl-3.5 pr-2 py-2 rounded-md text-[13px] flex items-baseline justify-between gap-3 transition-colors ${
                               isActive
                                 ? 'bg-[var(--reader-active)] text-[var(--reader-text)] font-medium'
@@ -1473,7 +1597,7 @@ export function PdfReader({ book }: PdfReaderProps) {
                         {bookmarks.map((bm) => (
                           <div
                             key={bm.id}
-                            onClick={() => setCurrentPage(bm.pageNumber)}
+                            onClick={() => navigateFromSidebar(bm.pageNumber)}
                             className={`group flex items-center gap-1.5 h-7 pl-2 pr-1 rounded-md border text-[12px] cursor-pointer transition-colors ${
                               currentPage === bm.pageNumber
                                 ? 'bg-[var(--reader-text)] text-[var(--reader-bg)] border-transparent'
@@ -1580,7 +1704,7 @@ export function PdfReader({ book }: PdfReaderProps) {
                         <div
                           key={ann.id}
                           className="reader-card p-3 space-y-2 group cursor-pointer text-[var(--reader-text)]"
-                          onClick={() => setCurrentPage(ann.pageNumber)}
+                          onClick={() => navigateFromSidebar(ann.pageNumber)}
                         >
                           <div className="flex items-center justify-between">
                             <span className="flex items-center gap-2 text-[11px] text-[var(--reader-muted)] tabular">
@@ -1769,7 +1893,7 @@ export function PdfReader({ book }: PdfReaderProps) {
                     {searchResults.map((res, idx) => (
                       <div
                         key={idx}
-                        onClick={() => setCurrentPage(res.pageNumber)}
+                        onClick={() => navigateFromSidebar(res.pageNumber)}
                         className={`px-2.5 py-2.5 rounded-md cursor-pointer space-y-1 transition-colors border-b border-[var(--reader-border)] last:border-b-0 ${
                           currentPage === res.pageNumber ? 'bg-[var(--reader-active)]' : 'hover:bg-[var(--reader-hover)]'
                         }`}
@@ -1783,16 +1907,19 @@ export function PdfReader({ book }: PdfReaderProps) {
               )}
             </div>
           </aside>
+          </>
         )}
 
         {/* --- MAIN CANVAS PDF VIEWPORT --- */}
         <main
           ref={containerRef}
           onMouseUp={handleMouseUp}
-          className="flex-1 h-full min-h-0 overflow-auto p-4 sm:p-10 flex justify-center items-start bg-[var(--reader-canvas)] relative transition-colors duration-300"
+          onTouchStart={handleTouchStart}
+          onTouchEnd={handleTouchEnd}
+          className="flex-1 h-full min-h-0 overflow-auto p-2 sm:p-10 bg-[var(--reader-canvas)] relative transition-colors duration-300"
         >
           {isDocLoading || !pdfDoc ? (
-            <div className="relative w-full max-w-2xl aspect-[3/4] max-h-[80vh] bg-white border border-black/5 rounded-[2px] shadow-[var(--shadow-page)] px-[8%] py-[9%] flex flex-col justify-between overflow-hidden animate-fadeIn">
+            <div className="relative mx-auto w-full max-w-2xl aspect-[3/4] max-h-[80vh] bg-white border border-black/5 rounded-[2px] shadow-[var(--shadow-page)] px-[8%] py-[9%] flex flex-col justify-between overflow-hidden animate-fadeIn">
               <div className="absolute inset-0 skeleton-shimmer pointer-events-none" />
               <div className="space-y-4">
                 <div className="h-px w-full bg-[#ece6dd]" />
@@ -1815,7 +1942,7 @@ export function PdfReader({ book }: PdfReaderProps) {
           ) : (
             <div
               ref={pageContainerRef}
-              className="pdf-page-container relative bg-white rounded-[2px] overflow-visible"
+              className="pdf-page-container relative mx-auto w-fit bg-white rounded-[2px] overflow-visible"
             >
               {/* Top Page-Turn Loading Progress Bar */}
               {isPageRendering && (
@@ -1952,6 +2079,83 @@ export function PdfReader({ book }: PdfReaderProps) {
         </main>
       </div>
 
+      {/* --- MOBILE BOTTOM NAVIGATION BAR --- */}
+      <footer className="md:hidden shrink-0 border-t border-[var(--reader-border)] bg-[var(--reader-bg)] px-2 py-1.5 pb-[calc(0.375rem+env(safe-area-inset-bottom))] flex items-center justify-between gap-1 z-30 text-[var(--reader-text)] transition-colors duration-300">
+        <button
+          onClick={() => setCurrentPage((p) => Math.max(p - 1, 1))}
+          disabled={currentPage <= 1}
+          className="tool-btn !w-9 !h-9 shrink-0"
+          title="Previous Page"
+          aria-label="Previous Page"
+        >
+          <ChevronLeft className="w-5 h-5" strokeWidth={iconStroke} />
+        </button>
+
+        <div className="flex items-center gap-1.5 min-w-0">
+          <div className="flex items-center gap-1 text-[12px] tabular text-[var(--reader-text)]">
+            <input
+              type="number"
+              inputMode="numeric"
+              min={1}
+              max={numPages}
+              value={currentPage}
+              onChange={(e) => {
+                const val = Number(e.target.value);
+                if (val >= 1 && val <= numPages) setCurrentPage(val);
+              }}
+              aria-label="Current page"
+              className="reader-input !w-10 h-7 text-center font-medium !text-[12px] px-0.5 [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
+            />
+            <span className="text-[var(--reader-muted)] whitespace-nowrap">/ {numPages}</span>
+          </div>
+
+          <span className="tool-sep mx-0.5" />
+
+          <div className="flex items-center gap-0.5">
+            <button
+              onClick={() => {
+                setFitMode('custom');
+                setScale((s) => Math.max(s - 0.1, 0.25));
+              }}
+              className="tool-btn !w-8 !h-8"
+              title="Zoom Out"
+              aria-label="Zoom Out"
+            >
+              <ZoomOut className="w-4 h-4" strokeWidth={iconStroke} />
+            </button>
+            <button
+              onClick={toggleFitWidth}
+              data-active={fitMode !== 'custom'}
+              className="tool-btn !h-8 px-1.5 text-[11px] font-medium"
+              title={fitMode === 'width' ? 'Fit Page' : 'Fit Width'}
+            >
+              {fitMode === 'width' ? 'Fit' : fitMode === 'page' ? 'Page' : `${Math.round(scale * 100)}%`}
+            </button>
+            <button
+              onClick={() => {
+                setFitMode('custom');
+                setScale((s) => Math.min(s + 0.1, 2.5));
+              }}
+              className="tool-btn !w-8 !h-8"
+              title="Zoom In"
+              aria-label="Zoom In"
+            >
+              <ZoomIn className="w-4 h-4" strokeWidth={iconStroke} />
+            </button>
+          </div>
+        </div>
+
+        <button
+          onClick={() => setCurrentPage((p) => Math.min(p + 1, numPages))}
+          disabled={currentPage >= numPages}
+          className="tool-btn !w-9 !h-9 shrink-0"
+          title="Next Page"
+          aria-label="Next Page"
+        >
+          <ChevronRight className="w-5 h-5" strokeWidth={iconStroke} />
+        </button>
+      </footer>
+
       {/* Keyboard Shortcuts Modal */}
       {helpOpen && (
         <div className="dialog-backdrop">
@@ -2002,7 +2206,7 @@ export function PdfReader({ book }: PdfReaderProps) {
 
       {/* Toast Notification */}
       {toast && (
-        <div className="fixed bottom-6 right-6 z-50 animate-toast pointer-events-none">
+        <div className="fixed bottom-16 md:bottom-6 right-4 md:right-6 z-50 animate-toast pointer-events-none">
           <div
             className={`h-10 px-4 rounded-lg text-[12.5px] font-medium flex items-center gap-2.5 shadow-[var(--shadow-popover)] border ${
               toast.type === 'error'
