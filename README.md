@@ -19,6 +19,13 @@
 [![Supabase](https://img.shields.io/badge/Supabase-PostgreSQL-3ECF8E?style=for-the-badge&logo=supabase&logoColor=white)](https://supabase.com/)
 [![License](https://img.shields.io/badge/License-MIT-amber?style=for-the-badge)](LICENSE)
 
+<br />
+<br />
+
+<a href="https://leaflet-beryl.vercel.app/">
+  <img src="public/images/leaflet-preview.png" alt="Leaflet — Personal Digital Reading Workspace Preview" width="100%" />
+</a>
+
 </div>
 
 ---
