@@ -11,13 +11,13 @@
 
 <br />
 
-[![Live Demo](https://img.shields.io/badge/Live_Demo-leaflet--beryl.vercel.app-C95A3B?style=for-the-badge&logo=vercel&logoColor=white)](https://leaflet-beryl.vercel.app/)
-[![Next.js](https://img.shields.io/badge/Next.js-16.0-black?style=for-the-badge&logo=next.js&logoColor=white)](https://nextjs.org/)
-[![TypeScript](https://img.shields.io/badge/TypeScript-5.0-blue?style=for-the-badge&logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
-[![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-4.0-38BDF8?style=for-the-badge&logo=tailwind-css&logoColor=white)](https://tailwindcss.com/)
-[![Prisma](https://img.shields.io/badge/Prisma_ORM-6.3-2D3748?style=for-the-badge&logo=prisma&logoColor=white)](https://www.prisma.io/)
-[![Supabase](https://img.shields.io/badge/Supabase-PostgreSQL-3ECF8E?style=for-the-badge&logo=supabase&logoColor=white)](https://supabase.com/)
-[![License](https://img.shields.io/badge/License-MIT-amber?style=for-the-badge)](LICENSE)
+[![Live Demo](public/images/badges/live-demo.svg)](https://leaflet-beryl.vercel.app/)
+[![Next.js](public/images/badges/nextjs.svg)](https://nextjs.org/)
+[![TypeScript](public/images/badges/typescript.svg)](https://www.typescriptlang.org/)
+[![Tailwind CSS](public/images/badges/tailwindcss.svg)](https://tailwindcss.com/)
+[![Prisma](public/images/badges/prisma.svg)](https://www.prisma.io/)
+[![Supabase](public/images/badges/supabase.svg)](https://supabase.com/)
+[![License](public/images/badges/license.svg)](LICENSE)
 
 <br />
 <br />
